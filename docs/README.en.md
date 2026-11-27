@@ -91,3 +91,10 @@ The compiled JAR is generated in `build/libs/`. Unit tests run on **JUnit + Mock
 
 Licensed under the [MIT License](../LICENSE).  
 Author: **Fokend**.
+
+## Legend Chronicle and Legend Call
+
+- `/legends` shows who holds each legendary, since when and how they got it. Stored in `chronicle.db` (SQLite).
+- Copies are never deleted; they go to admin review (`/legends review`, `approve`, `discard`).
+- Legendaries cannot be put into shulker boxes or bundles, and mobs cannot pick them up.
+- **Legend Call:** if an owner is away for 72 hours (or plays under 15 minutes in that time), the legendary calls for a new owner with a location accurate to 200 blocks. See `chronicle` in `config.yml`.

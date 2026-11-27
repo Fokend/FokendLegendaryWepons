@@ -67,3 +67,17 @@ devourer_helmet:
   food_saturation_seconds: 15  # Сытость II при поглощении еды
   weapon_strength_seconds: 5   # Сила III при поглощении оружия (от алмазного)
   armor_resistance_seconds: 5  # Сопротивление III при поглощении брони (от алмазной)
+
+# Летопись легенд (/legends) и Зов легенды.
+chronicle:
+  enabled: true                # false — без Летописи и Зова (нужен перезапуск)
+  scan_interval_seconds: 5     # страховочная проверка инвентарей онлайн-игроков
+  timezone: "Asia/Almaty"      # для дат в /legends
+  call:
+    enabled: true
+    inactive_hours: 72         # сколько хозяин должен отсутствовать
+    min_active_minutes: 15     # меньше этого онлайна за окно — тоже «нет» (против заходов твинком на минуту)
+    radius: 200                # погрешность координат в объявлении, блоков
+    check_interval_minutes: 10
+    repeat_hours: 6            # повтор объявления
+    max_announcements: 4
