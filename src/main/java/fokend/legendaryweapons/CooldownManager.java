@@ -87,7 +87,8 @@ final class CooldownManager {
     /** Forgets everything about a player (on quit). */
     void clear(UUID playerId) {
         String prefix = playerId + ":";
-        this.startedAt.keySet().removeIf(k -> k.startsWith(prefix));
+        // startedAt is intentionally kept: removing it on quit let players reset every legendary cooldown
+        // by relogging. Old entries are dropped by purgeStale() once the cooldown is long over.
         this.hud.keySet().removeIf(k -> k.startsWith(prefix));
         this.selected.remove(playerId);
         this.priorityUntil.remove(playerId);

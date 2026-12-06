@@ -76,6 +76,7 @@ final class CleanupListener implements Listener {
         }
         plugin.lastInteractTick.entrySet().removeIf(entry -> entry.getKey().startsWith(id.toString()));
         plugin.lastThompsonHitTick.remove(id);
+        plugin.clearDisabledNotice(id);
     }
 
     @EventHandler

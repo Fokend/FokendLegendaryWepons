@@ -485,6 +485,8 @@ final class DeathNoteListener implements Listener {
     }
 
     // Resolves mob by nametag or English EntityType in radius 30
+    private static final long MAX_DELAY_TICKS = 72_000L;
+
     private record ResolvedTarget(boolean isPlayer, Player player, LivingEntity mob, String displayName) {}
 
     private ResolvedTarget resolveTarget(Player owner, String query) {
@@ -661,6 +663,9 @@ final class DeathNoteListener implements Listener {
                 ResolvedTarget resolved = resolveTarget(p, query);
                 if (allowed <= 0) {
                     reject = "нет прочности";
+                } else if (ticks > MAX_DELAY_TICKS) {
+                    // Unbounded delays kept a scheduled task (and the target objects) alive for days.
+                    reject = "задержка больше " + MAX_DELAY_TICKS + " тиков (1 час)";
                 } else if (resolved == null) {
                     reject = "жертва не найдена в радиусе 30 блоков";
                 } else if (resolved.isPlayer()) {

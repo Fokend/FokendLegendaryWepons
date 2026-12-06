@@ -625,6 +625,10 @@ public class FokendLegendaryWepons extends JavaPlugin {
      * Kill switch check for ability triggers. Item protections and passive bookkeeping do not call this,
      * so a disabled legendary still cannot be dropped, duped or lost; only its active ability stops.
      */
+    void clearDisabledNotice(UUID id) {
+        this.disabledNotice.remove(id);
+    }
+
     boolean abilityDisabled(Player p, String id) {
         if (!this.disabledAbilities.contains(id)) {
             return false;
@@ -963,6 +967,11 @@ public class FokendLegendaryWepons extends JavaPlugin {
                     Location center = le.getLocation().add(0.0D, le.getHeight() * 0.5D, 0.0D);
                     double distSq = Math.min(le.getLocation().distanceSquared(loc), center.distanceSquared(loc));
                     if (distSq <= radiusSq) {
+                        if (this.lastThompsonHitTick.size() > 256) {
+                            // Keys are entity UUIDs (mobs too) that are never removed otherwise:
+                            // only entries of the current tick are relevant for the dedup.
+                            this.lastThompsonHitTick.values().removeIf(t -> t != currentTick);
+                        }
                         Integer prevTick = this.lastThompsonHitTick.put(le.getUniqueId(), currentTick);
                         if (prevTick == null || prevTick != currentTick) {
                             this.markCustomDamage(le, shooter, "mask_thompson", damage, false);

@@ -78,7 +78,17 @@ final class ItemProtectionListener implements Listener {
                 e.deathMessage(Component.text(p.getName() + " был изрешечён из Томпсонов игрока " + killerName, NamedTextColor.RED));
             }
         }
+    }
 
+    /**
+     * Rescue of legendary items from the void runs on MONITOR and only for a death that really happens:
+     * if another plugin cancels the death (totem-like revives) or keeps the inventory after our handler,
+     * the items moved into the world would also stay in the inventory — a duplication.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onVoidDeathRescue(PlayerDeathEvent e) {
+        if (e.getKeepInventory()) return;
+        Player p = e.getEntity();
         EntityDamageEvent last = p.getLastDamageCause();
         if (last == null || (last.getCause() != DamageCause.VOID && p.getLocation().getY() >= p.getWorld().getMinHeight())) return;
         List<ItemStack> rescue = new ArrayList<>();

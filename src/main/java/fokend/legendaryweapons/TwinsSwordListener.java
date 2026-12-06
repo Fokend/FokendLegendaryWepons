@@ -43,6 +43,12 @@ final class TwinsSwordListener implements Listener {
     final Set<UUID> processing = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Long> swapCooldowns = new ConcurrentHashMap<>();
 
+    /** 500 ms anti-spam stamps: dropped on quit so the map is bounded by online players. */
+    @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.MONITOR)
+    public void onQuitClearSwap(org.bukkit.event.player.PlayerQuitEvent e) {
+        this.swapCooldowns.remove(e.getPlayer().getUniqueId());
+    }
+
     TwinsSwordListener(FokendLegendaryWepons plugin) {
         this.plugin = plugin;
     }
