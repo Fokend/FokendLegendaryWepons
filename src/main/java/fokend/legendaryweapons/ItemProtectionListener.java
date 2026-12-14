@@ -7,6 +7,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Item;
@@ -14,6 +15,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockDispenseEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
@@ -60,6 +62,15 @@ final class ItemProtectionListener implements Listener {
         if (plugin.getId(e.getItemInHand()) != null) {
             e.setCancelled(true);
             e.setBuild(false);
+        }
+    }
+
+    /** Prevents dispensers from turning legendary carved-pumpkin helmets into golems or mob gear. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onDispense(BlockDispenseEvent e) {
+        ItemStack stack = e.getItem();
+        if (stack.getType() == Material.CARVED_PUMPKIN && plugin.getId(stack) != null) {
+            e.setCancelled(true);
         }
     }
 

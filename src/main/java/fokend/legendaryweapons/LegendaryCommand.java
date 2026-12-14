@@ -24,7 +24,7 @@ final class LegendaryCommand implements CommandExecutor, TabCompleter {
 
     private final List<String> IDS = List.of(
             "cb_orange", "cb_purple", "cb_green", "ra_blade", "chaos_boomerang",
-            "warden_helmet", "twins_sword", "magnet", "time_clock", "ice_spear",
+            "warden_helmet", "devourer_helmet", "twins_sword", "magnet", "time_clock", "ice_spear",
             "ice_spear_ice", "ice_spear_spike", "default_mask", "happy_mask",
             "mask_block", "mask_mace", "mask_tompson", "soul_bow",
             "death_note", "fate_scales", "fate_lightning",
@@ -179,6 +179,7 @@ final class LegendaryCommand implements CommandExecutor, TabCompleter {
             case "ra_blade", "ra", "ra_god_blade" -> this.plugin.items.raBlade();
             case "chaos_boomerang", "chaos", "boomerang" -> this.plugin.items.chaosBoomerang();
             case "warden_helmet", "warden" -> this.plugin.items.wardenHelmet();
+            case "devourer_helmet", "devourer" -> this.plugin.items.devourerHelmet();
             case "twins_sword", "twins" -> this.plugin.items.twinsSword();
             case "magnet" -> this.plugin.items.magnet();
             case "time_clock", "clock" -> this.plugin.items.timeClock();

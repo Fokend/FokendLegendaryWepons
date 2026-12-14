@@ -13,6 +13,7 @@ cooldowns:
   time_clock: 180
   twins_summon: 30
   warden_boom: 10        # Sonic Boom шлема Вардена
+  devourer_devour: 5     # Пожирание (Шлем Пожирателя)
   fate_judgement: 20     # Весы Судьбы: Верховный Суд
   fate_good: 25
   fate_bad: 15
@@ -59,3 +60,10 @@ scales_of_fate:
 
 death_note:
   kill_radius: 30.0
+
+devourer_helmet:
+  kill_heal: 2.0               # здоровье за убитого моба (в половинках сердца; 2.0 = 1 сердце)
+  hunger_multiplier: 2.0       # во сколько раз быстрее тратится голод
+  food_saturation_seconds: 15  # Сытость II при поглощении еды
+  weapon_strength_seconds: 5   # Сила III при поглощении оружия (от алмазного)
+  armor_resistance_seconds: 5  # Сопротивление III при поглощении брони (от алмазной)
