@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added Devourer Helmet (`devourer_helmet`, CMD `30005`, `CARVED_PUMPKIN` with netherite helmet armor attributes):
+  - Hunger passive: mob kills restore 1 heart while hunger exhaustion drains 2x faster.
+  - Devour passive: taking real non-lethal damage consumes one eligible item from the main inventory (food -> Saturation II 15s, diamond+ weapon -> Strength III 5s, diamond+ armor -> Resistance III 5s) on a configurable cooldown (default 5s). Never consumes legendaries, equipped armor, or offhand items.
+  - Added `/legendary devourer_helmet`, kill switch support (`devourer_helmet`), `config.yml` tuning keys, dispenser protection for legendary carved-pumpkin helmets, and MockBukkit tests.
 - Balance numbers moved to `plugins/FokendLegendaryWepons/config.yml`: ability cooldowns, core upgrade chances, Chaos Boomerang, Ice Spear and Twins Sword damage, Ra doll lifetime, max souls, revive health, Default Mask run timings, Scales of Fate judgement and lightning, Death Note radius.
   Edit the file and run `/legendary reload` (also works from the console); a restart is not needed. A value that is not a number is logged and replaced by the default.
   Item lore still shows the original numbers.

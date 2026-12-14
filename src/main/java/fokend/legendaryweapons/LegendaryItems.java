@@ -107,6 +107,7 @@ final class LegendaryItems {
                 case "mask_mace" -> new String[]{"#f7971e", "#ffd200", "✹"};
                 case "mask_tompson" -> new String[]{"#f953c6", "#b91d73", "✦"};
                 case "soul_bow" -> new String[]{"#8e2de2", "#4a00e0", "♜"};
+                case "devourer_helmet" -> new String[]{"#9e1b32", "#ff5e62", "🪖"};
                 default -> new String[]{"#f6d365", "#fda085", "✦"};
             };
             meta.displayName(this.plugin.mm.deserialize(
@@ -485,6 +486,59 @@ final class LegendaryItems {
                 "/revive НИК: возродить бездушного за 5 сердец.",
                 "Смерть владельца возвращает всех в норму.");
         item.setItemMeta(meta);
+        return item;
+    }
+
+    ItemStack devourerHelmet() {
+        ItemStack item = this.base(
+                Material.CARVED_PUMPKIN,
+                FokendLegendaryWepons.CMD_DEVOURER_HELMET,
+                FokendLegendaryWepons.ID_DEVOURER_HELMET,
+                "<gradient:#9E1B32:#FF5E62><bold>🪖 Шлем Пожирателя</bold></gradient>",
+                false);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setMaxStackSize(1);
+            // Match netherite helmet armor stats natively on the item (no player-map attribute leaks).
+            meta.addAttributeModifier(
+                    Attribute.ARMOR,
+                    new AttributeModifier(
+                            new NamespacedKey(this.plugin, "devourer_armor"),
+                            3.0D,
+                            Operation.ADD_NUMBER,
+                            EquipmentSlotGroup.HEAD));
+            meta.addAttributeModifier(
+                    Attribute.ARMOR_TOUGHNESS,
+                    new AttributeModifier(
+                            new NamespacedKey(this.plugin, "devourer_toughness"),
+                            3.0D,
+                            Operation.ADD_NUMBER,
+                            EquipmentSlotGroup.HEAD));
+            meta.addAttributeModifier(
+                    Attribute.KNOCKBACK_RESISTANCE,
+                    new AttributeModifier(
+                            new NamespacedKey(this.plugin, "devourer_kb_res"),
+                            0.1D,
+                            Operation.ADD_NUMBER,
+                            EquipmentSlotGroup.HEAD));
+            this.setLore(
+                    meta,
+                    "~Снят с головы существа, которое ело всё, что видело.",
+                    "~Шлем до сих пор голоден и передаёт этот голод хозяину.",
+                    "",
+                    "#ЗАЩИТА",
+                    "Как у незеритового шлема (+3 брони, +3 прочности, +10% к отбросу).",
+                    "#ГОЛОД (ПАССИВ)",
+                    "Убийство моба восстанавливает 1 сердце,",
+                    "но голод ускоряется в 2 раза.",
+                    "#ПОЖИРАНИЕ (ПАССИВ)",
+                    "При получении урона съедает 1 случайный предмет",
+                    "из инвентаря (кд 5с):",
+                    "Еда → Сытость II на 15 сек.",
+                    "Оружие (от алмазного) → Сила III на 5 сек.",
+                    "Броня (от алмазной) → Сопротивление III на 5 сек.");
+            item.setItemMeta(meta);
+        }
         return item;
     }
 }

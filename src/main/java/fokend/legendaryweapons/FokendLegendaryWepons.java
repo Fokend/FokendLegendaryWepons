@@ -85,6 +85,7 @@ public class FokendLegendaryWepons extends JavaPlugin {
     static final String ID_MASK_MACE = "mask_mace";
     static final String ID_MASK_TOMPSON = "mask_tompson";
     static final String ID_SOUL_BOW = "soul_bow";
+    static final String ID_DEVOURER_HELMET = "devourer_helmet";
 
     static final int CMD_RA_BLADE = 10001;
     static final int CMD_CHAOS_BOOMERANG = 10002;
@@ -104,6 +105,7 @@ public class FokendLegendaryWepons extends JavaPlugin {
     static final int CMD_CB_ORANGE = 30001;
     static final int CMD_CB_PURPLE = 30002;
     static final int CMD_CB_GREEN = 30003;
+    static final int CMD_DEVOURER_HELMET = 30005;
 
     static final String META_TOMPSON = "mask_explosive";
     static final String META_SOUL_ARROW = "soul_arrow";
@@ -162,7 +164,8 @@ public class FokendLegendaryWepons extends JavaPlugin {
             Map.entry("magnet", ID_MAGNET), Map.entry("time_clock", ID_TIME_CLOCK), Map.entry("ice_spear", ID_ICE_SPEAR),
             Map.entry("default_mask", ID_DEFAULT_MASK), Map.entry("mask_tompson", ID_MASK_TOMPSON),
             Map.entry("soul_bow", ID_SOUL_BOW), Map.entry("death_note", "death_note"),
-            Map.entry("fate_scales", "fate_scales"), Map.entry("fate_lightning", "fate_lightning"));
+            Map.entry("fate_scales", "fate_scales"), Map.entry("fate_lightning", "fate_lightning"),
+            Map.entry("devourer_helmet", ID_DEVOURER_HELMET));
     /** Legendary ids whose active abilities are switched off by an admin (persisted in disabled-abilities.yml). */
     final Set<String> disabledAbilities = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Long> disabledNotice = new ConcurrentHashMap<>();
@@ -190,6 +193,7 @@ public class FokendLegendaryWepons extends JavaPlugin {
         PluginManager pm = this.getServer().getPluginManager();
         pm.registerEvents(new RaBladeListener(this), this);
         pm.registerEvents(new WardenHelmetListener(this), this);
+        pm.registerEvents(new DevourerHelmetListener(this), this);
         pm.registerEvents(new IceSpearListener(this), this);
         pm.registerEvents(new MaskThompsonListener(this), this);
         pm.registerEvents(new SoulBowListener(this), this);
@@ -241,8 +245,8 @@ public class FokendLegendaryWepons extends JavaPlugin {
         this.recipes.registerRecipes();
         this.recipes.logRecipes();
         this.getLogger().info("FokendLegendaryWepons " + this.getPluginMeta().getVersion()
-                + ": 10 легендарок (Клинок Ра, Бумеранг Хаоса, Шлем Вардена, Меч Близнецов, Магнитник,"
-                + " Часы, Морозное копьё, Маска, Томпсон, Лук Душ) + Тетрадь Смерти, Весы Судьбы, 3 ядра.");
+                + ": 13 легендарок (Клинок Ра, Бумеранг Хаоса, Шлем Вардена, Шлем Пожирателя, Меч Близнецов, Магнитник,"
+                + " Часы, Морозное копьё, Маска, Томпсон, Лук Душ, Тетрадь Смерти, Весы Судьбы) + 3 ядра.");
 
         for (World world : this.getServer().getWorlds()) {
             for (LivingEntity entity : world.getLivingEntities()) {
