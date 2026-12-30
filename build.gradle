@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'fokend'
-version = '1.4.0'
+version = '1.5.0'
 
 repositories {
     mavenCentral()
@@ -27,6 +27,7 @@ dependencies {
 
 test {
     useJUnitPlatform()
+    if (System.getProperty('style.dump')) systemProperty 'style.dump', System.getProperty('style.dump')
     testLogging {
         events 'passed', 'failed', 'skipped'
         exceptionFormat 'full'

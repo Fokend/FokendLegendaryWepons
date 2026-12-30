@@ -66,19 +66,12 @@ final class DefaultMaskListener implements Listener {
     void applyMaskAppearance(ItemStack item, boolean worn) {
         if (!this.plugin.isLegendary(item, FokendLegendaryWepons.ID_DEFAULT_MASK)) return;
         int cmd = worn ? FokendLegendaryWepons.CMD_HAPPY_MASK : FokendLegendaryWepons.CMD_DEFAULT_MASK;
-        String title = worn
-                ? "<gradient:#FFE000:#799F0C><bold>☺ Эйфория • Счастливая Маска</bold></gradient>"
-                : "<gradient:#56ab2f:#a8e063><bold>🎭 Лик Безумия • Маска Хаоса</bold></gradient>";
         ItemMeta meta = item.getItemMeta();
-        if (meta != null) {
-            boolean sameCmd = meta.hasCustomModelData() && meta.getCustomModelData() == cmd;
-            Component expectedName = this.plugin.mm.deserialize(title).decoration(TextDecoration.ITALIC, false);
-            if (!sameCmd || !meta.hasDisplayName() || !expectedName.equals(meta.displayName())) {
-                this.plugin.items.applyCustomModelData(meta, cmd);
-                meta.displayName(expectedName);
-                item.setItemMeta(meta);
-            }
+        if (!meta.hasCustomModelData() || meta.getCustomModelData() != cmd) {
+            this.plugin.items.applyCustomModelData(meta, cmd);
+            item.setItemMeta(meta);
         }
+        this.plugin.style.apply(item);
     }
 
     @EventHandler

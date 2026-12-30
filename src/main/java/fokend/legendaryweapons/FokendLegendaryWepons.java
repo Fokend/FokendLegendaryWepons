@@ -122,7 +122,9 @@ public class FokendLegendaryWepons extends JavaPlugin {
     final Map<UUID, UUID> raDolls = new ConcurrentHashMap<>();
     final Map<UUID, List<UUID>> activeTwins = new ConcurrentHashMap<>();
     final Balance balance = new Balance(this);
+    final LegendStyle style = new LegendStyle(this);
     final LegendaryItems items = new LegendaryItems(this);
+    final LegacyItemMigrationListener itemRefresh = new LegacyItemMigrationListener(this);
     final RecipeManager recipes = new RecipeManager(this);
     final TimeClockSessions timeClock = new TimeClockSessions(this);
     final CooldownManager cooldowns = new CooldownManager(this, this.balance);
@@ -214,7 +216,7 @@ public class FokendLegendaryWepons extends JavaPlugin {
         this.deathNote = new DeathNoteListener(this);
         pm.registerEvents(this.deathNote, this);
         pm.registerEvents(new ScalesOfFateListener(this), this);
-        pm.registerEvents(new LegacyItemMigrationListener(this), this);
+        pm.registerEvents(this.itemRefresh, this);
 
         PluginCommand legendaryCmd = this.getCommand("legendary");
         final LegendaryCommand legendaryExec = new LegendaryCommand(this);

@@ -39,10 +39,9 @@ final class ItemProtectionListener implements Listener {
             if (plugin.isLegendary(stack, FokendLegendaryWepons.ID_DEFAULT_MASK)) {
                 ItemMeta meta = stack.getItemMeta();
                 if (meta != null && meta.hasCustomModelData() && meta.getCustomModelData() == 20006) {
-                    meta.setCustomModelData(20005);
-                    meta.displayName(Component.text("🎭 Лик Безумия • Маска Хаоса", NamedTextColor.GREEN)
-                            .decoration(TextDecoration.ITALIC, false));
+                    plugin.items.applyCustomModelData(meta, FokendLegendaryWepons.CMD_DEFAULT_MASK);
                     stack.setItemMeta(meta);
+                    plugin.style.apply(stack);
                     item.setItemStack(stack);
                 }
             }

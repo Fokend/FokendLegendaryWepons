@@ -740,21 +740,8 @@ final class LegendRegistry {
         if (type == null) {
             return "легендарка";
         }
-        return switch (type) {
-            case FokendLegendaryWepons.ID_RA_BLADE -> "Клинок Ра";
-            case FokendLegendaryWepons.ID_CHAOS_BOOMERANG -> "Бумеранг Хаоса";
-            case FokendLegendaryWepons.ID_TWINS_SWORD -> "Меч Близнецов";
-            case FokendLegendaryWepons.ID_WARDEN_HELMET -> "Шлем Хранителя";
-            case FokendLegendaryWepons.ID_DEVOURER_HELMET -> "Шлем Пожирателя";
-            case FokendLegendaryWepons.ID_MAGNET -> "Магнитник";
-            case FokendLegendaryWepons.ID_TIME_CLOCK -> "Часы «Хроносфера»";
-            case FokendLegendaryWepons.ID_ICE_SPEAR -> "Морозное копьё";
-            case FokendLegendaryWepons.ID_DEFAULT_MASK -> "Маска Хаоса";
-            case FokendLegendaryWepons.ID_SOUL_BOW -> "Лук Душ";
-            case "death_note" -> "Тетрадь Смерти";
-            case "fate_scales" -> "Весы Судьбы";
-            default -> type;
-        };
+        String title = LegendStyle.title(type);
+        return title != null ? title : type;
     }
 
     /** Public name of an owner: hidden for the Death Note unless the viewer is an admin. */

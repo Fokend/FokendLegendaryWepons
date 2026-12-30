@@ -96,21 +96,8 @@ final class DeathNoteListener implements Listener {
     }
 
     static ItemStack create(FokendLegendaryWepons plugin) {
-        ItemStack item = plugin.items.base(Material.WRITABLE_BOOK, 20011, "death_note",
-                "<gradient:#434343:#c0392b><bold>☠ Тетрадь Смерти</bold></gradient>", false);
+        ItemStack item = plugin.items.base(Material.WRITABLE_BOOK, 20011, "death_note", false);
         ItemMeta m = item.getItemMeta();
-        plugin.items.setLore(m,
-                "~Существо, чьё имя записано в эту тетрадь, умрёт.",
-                "",
-                "#ЗАПИСЬ",
-                "Впиши до 50 записей (1 запись = 1 прочность). Имя/Моб [тики]:",
-                "с временем — умрёт в срок, без — мгновенно.",
-                "Работает на игроков и мобов (англ. имя или бирка).",
-                "Радиус: 30 блоков. Без кулдауна.",
-                "#КОМАНДЫ",
-                "/godeye, /refusenote",
-                "",
-                "Осталось записей: 50 / 50");
         BookMeta bm = (BookMeta) m;
         List<String> pages = new ArrayList<>();
         for (int i = 0; i < WRITE_PAGES; ++i) {
@@ -477,13 +464,7 @@ final class DeathNoteListener implements Listener {
         pdc.set(this.ownerKey, PersistentDataType.STRING, owner.toString());
         pdc.set(this.usesKey, PersistentDataType.INTEGER, uses);
         pdc.set(this.doneKey, PersistentDataType.STRING, String.join("\u0001", done));
-        List<Component> lore = m.lore();
-        if (lore != null && !lore.isEmpty()) {
-            lore = new ArrayList<>(lore);
-            lore.set(lore.size() - 1, Component.text("Осталось записей: " + uses + " / 50", NamedTextColor.GRAY)
-                    .decoration(TextDecoration.ITALIC, false));
-            m.lore(lore);
-        }
+        this.plugin.style.apply(m, "death_note");
     }
 
     private List<String> getDone(ItemMeta m) {

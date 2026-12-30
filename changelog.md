@@ -1,5 +1,13 @@
 # Development Build changelog
 
+## 1.5.0 (2026-12-30)
+
+- Новое оформление легендарок: короткие названия, свой цвет у каждой, описание разбито на способности (кнопка, название, перезарядка).
+- Перезарядки и другие числа в описаниях берутся из config.yml и обновляются после `/legendary reload`.
+- Уже выданные легендарки обновляются сами: при входе игрока, открытии хранилища или подборе с земли. Чары, урон и записи Летописи сохраняются.
+- Рамки описаний под каждую легендарку: `style.tooltip_frames` в config.yml. По умолчанию выключено, нужен ресурспак с рамками.
+- Ядра не изменились: рецепты сверяют их целиком.
+
 ## 1.4.0 — 2026-12-30
 
 - **Legend Chronicle** (`/legends`). Every legendary (Ra, Boomerang, Twins, Warden Helmet, Devourer Helmet, Magnet, Clock, Ice Spear, Chaos Mask, Soul Bow, Death Note, Scales of Fate) gets a permanent instance id. The chronicle keeps the current owner, since when, and every change of hands with its reason: crafted, given by an admin, kill, looted from a fallen player, handed over, taken from storage, Death Note refusal, found by Legend Call. Stored in SQLite (`plugins/FokendLegendaryWepons/chronicle.db`), survives restarts.

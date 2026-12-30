@@ -110,10 +110,9 @@ final class CleanupListener implements Listener {
             if (plugin.isLegendary(drop, FokendLegendaryWepons.ID_DEFAULT_MASK)) {
                 ItemMeta meta = drop.getItemMeta();
                 if (meta != null && meta.hasCustomModelData() && meta.getCustomModelData() == 20006) {
-                    meta.setCustomModelData(20005);
-                    meta.displayName(Component.text("🎭 Лик Безумия • Маска Хаоса", NamedTextColor.GREEN)
-                            .decoration(TextDecoration.ITALIC, false));
+                    plugin.items.applyCustomModelData(meta, FokendLegendaryWepons.CMD_DEFAULT_MASK);
                     drop.setItemMeta(meta);
+                    plugin.style.apply(drop);
                 }
             }
         }

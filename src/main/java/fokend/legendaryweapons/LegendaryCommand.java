@@ -45,6 +45,10 @@ final class LegendaryCommand implements CommandExecutor, TabCompleter {
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         if (args.length == 1 && args[0].equalsIgnoreCase("reload") && sender.hasPermission("legendary.admin")) {
             this.plugin.balance.reload();
+            // Descriptions show config numbers, so refresh what players are holding.
+            for (Player online : this.plugin.getServer().getOnlinePlayers()) {
+                this.plugin.itemRefresh.refresh(online);
+            }
             sender.sendMessage(Component.text("config.yml перезагружен.", NamedTextColor.GREEN));
             return true;
         }

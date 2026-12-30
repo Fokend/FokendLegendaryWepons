@@ -119,7 +119,7 @@ final class LegendsMenu implements InventoryHolder {
         boolean admin = viewer.hasPermission("legendary.admin");
         DateTimeFormatter day = dateFormat(chronicle.plugin, "dd.MM.yyyy");
         LegendsMenu holder = new LegendsMenu(Kind.MAIN, null, 0, false);
-        Inventory inv = Bukkit.createInventory(holder, 36, Component.text("📜 Летопись легенд"));
+        Inventory inv = Bukkit.createInventory(holder, 36, Component.text("Летопись легенд"));
         holder.inventory = inv;
         for (int i = 0; i < LegendRegistry.ORDER.size() && i < MAIN_SLOTS.length; i++) {
             String type = LegendRegistry.ORDER.get(i);
@@ -127,13 +127,13 @@ final class LegendsMenu implements InventoryHolder {
             List<Component> lore = new ArrayList<>();
             ItemStack it;
             if (rec == null) {
-                lore.add(line("Ещё не скована — или о ней пока не знает Летопись.", NamedTextColor.DARK_GRAY));
-                lore.add(line("ЛКМ — история", NamedTextColor.GRAY));
+                lore.add(line("Ещё не скована, или Летопись о ней не знает.", NamedTextColor.DARK_GRAY));
+                lore.add(line("ЛКМ: история", NamedTextColor.GRAY));
                 it = named(Material.GRAY_DYE, reg.typeTitle(type), NamedTextColor.GRAY, lore);
             } else {
                 it = icon(chronicle.plugin, type);
                 ItemMeta meta = it.getItemMeta();
-                meta.displayName(line(reg.typeTitle(type), NamedTextColor.GOLD).decoration(TextDecoration.BOLD, true));
+                meta.displayName(LegendStyle.name(type));
                 if (rec.owner != null) {
                     lore.add(line("Хозяин: " + reg.publicOwner(type, rec.owner, admin), NamedTextColor.YELLOW));
                     lore.add(line("С " + day.format(Instant.ofEpochMilli(rec.ownerSince)), NamedTextColor.GRAY));
@@ -150,7 +150,7 @@ final class LegendsMenu implements InventoryHolder {
                     lore.add(line("[админ] uid " + rec.uid.toString().substring(0, 8) + " · gen " + rec.gen, NamedTextColor.DARK_AQUA));
                 }
                 lore.add(Component.empty());
-                lore.add(line("ЛКМ — история", NamedTextColor.GRAY));
+                lore.add(line("ЛКМ: история", NamedTextColor.GRAY));
                 meta.lore(lore);
                 it.setItemMeta(meta);
             }
@@ -195,7 +195,7 @@ final class LegendsMenu implements InventoryHolder {
         DateTimeFormatter when = dateFormat(chronicle.plugin, "dd.MM.yyyy HH:mm");
         boolean hasNext = (page + 1) * PAGE < total;
         LegendsMenu holder = new LegendsMenu(Kind.HISTORY, type, page, hasNext);
-        Inventory inv = Bukkit.createInventory(holder, 54, Component.text("📜 " + reg.typeTitle(type) + " · стр. " + (page + 1)));
+        Inventory inv = Bukkit.createInventory(holder, 54, Component.text(reg.typeTitle(type) + " · стр. " + (page + 1)));
         holder.inventory = inv;
         if (rows.isEmpty()) {
             inv.setItem(22, named(Material.PAPER, "Летопись пуста", NamedTextColor.GRAY,
