@@ -4,7 +4,7 @@
 
 ![Paper 1.21.11](https://img.shields.io/badge/Paper-1.21.11-blue)
 ![Java 21](https://img.shields.io/badge/Java-21-orange)
-![License: MIT](https://img.shields.io/badge/License-MIT-green)
+![All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-red)
 
 Plugin de armas y artefactos legendarios para **Paper 1.21.11**, creado para **Svekla SMP**. Incluye **13 legendarias únicas** (un solo crafteo por servidor), **3 núcleos de mejora de encantamientos** para el yunque, recarga en caliente del balance mediante `config.yml`, interruptor de emergencia (kill-switch) y protecciones contra duplicación y pérdida de objetos.
 
@@ -89,5 +89,6 @@ El `.jar` compilado se genera en `build/libs/`. Incluye pruebas unitarias con **
 
 ## Licencia y autor
 
-Distribuido bajo la licencia [MIT](../LICENSE).  
+© 2026 **Fokend**. [Todos los derechos reservados](../LICENSE).  
+El uso, la copia, la modificación y la distribución requieren permiso escrito del autor. La distribución con otro nombre dará lugar a acciones legales.  
 Autor: **Fokend**.

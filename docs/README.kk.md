@@ -4,7 +4,7 @@
 
 ![Paper 1.21.11](https://img.shields.io/badge/Paper-1.21.11-blue)
 ![Java 21](https://img.shields.io/badge/Java-21-orange)
-![License: MIT](https://img.shields.io/badge/License-MIT-green)
+![All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-red)
 
 **Svekla SMP** серверіне арналған **Paper 1.21.11** аңыздық қарулар мен артефактілер плагині. Құрамында **13 бірегей аңыздық зат** (бүкіл серверге 1 рет жасалады), төс арқылы сиқырларды күшейтетін **3 ядро**, `config.yml` арқылы теңгерімді қайта жүктеу, қабілеттерді уақытша өшіру (kill-switch) және дюп пен жоғалудан қорғау жүйесі бар.
 
@@ -89,5 +89,6 @@ gradle build
 
 ## Лицензия және автор
 
-[MIT лицензиясы](../LICENSE) бойынша таратылады.  
+© 2026 **Fokend**. [Барлық құқықтар қорғалған](../LICENSE).  
+Плагинді пайдалану, көшіру, өзгерту және тарату үшін автордың жазбаша рұқсаты қажет. Басқа атпен тарату сотқа шағымдануға әкеледі.  
 Автор: **Fokend**.

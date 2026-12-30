@@ -4,7 +4,7 @@
 
 ![Paper 1.21.11](https://img.shields.io/badge/Paper-1.21.11-blue)
 ![Java 21](https://img.shields.io/badge/Java-21-orange)
-![License: MIT](https://img.shields.io/badge/License-MIT-green)
+![All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-red)
 
 A legendary weapons and artifacts plugin for **Paper 1.21.11**, built for **Svekla SMP**. Includes **13 unique legendaries** (one craft per server), **3 anvil enchantment upgrade cores**, hot-reloadable balance via `config.yml`, an ability kill switch, and built-in anti-dupe and item-loss protections.
 
@@ -89,7 +89,8 @@ The compiled JAR is generated in `build/libs/`. Unit tests run on **JUnit + Mock
 
 ## License & Author
 
-Licensed under the [MIT License](../LICENSE).  
+© 2026 **Fokend**. [All Rights Reserved](../LICENSE).  
+Use, copying, modification and distribution require written permission from the author. Distribution under another name will lead to legal action.  
 Author: **Fokend**.
 
 ## Legend Chronicle and Legend Call
