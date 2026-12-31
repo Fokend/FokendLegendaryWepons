@@ -57,7 +57,7 @@ The roll happens only when taking the output from the anvil, preventing preview 
 - **Platform:** Paper `1.21.11` (`api-version: 1.21`)
 - **Java:** 21
 
-1. Download the JAR from `releases/` or build from source.
+1. Download the JAR from [Releases](https://github.com/Fokend/FokendLegendaryWepons/releases/latest) or build from source.
 2. Drop the JAR into your server's `plugins/` folder and restart.
 3. Adjust `plugins/FokendLegendaryWepons/config.yml` as needed and run `/legendary reload`.
 

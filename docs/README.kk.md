@@ -57,7 +57,7 @@
 - **Платформа:** Paper `1.21.11` (`api-version: 1.21`)
 - **Java:** 21
 
-1. `releases/` қалтасынан `.jar` файлын жүктеңіз немесе жобаны өзіңіз жинаңыз.
+1. [Releases](https://github.com/Fokend/FokendLegendaryWepons/releases/latest) қалтасынан `.jar` файлын жүктеңіз немесе жобаны өзіңіз жинаңыз.
 2. Файлды `plugins/` қалтасына салып, серверді қайта іске қосыңыз.
 3. Қажет болса `plugins/FokendLegendaryWepons/config.yml` файлын өзгертіп, `/legendary reload` пәрменін орындаңыз.
 

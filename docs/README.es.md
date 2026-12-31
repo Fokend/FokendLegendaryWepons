@@ -57,7 +57,7 @@ La tirada se realiza únicamente al retirar el resultado del yunque, evitando ab
 - **Plataforma:** Paper `1.21.11` (`api-version: 1.21`)
 - **Java:** 21
 
-1. Descarga el archivo `.jar` desde `releases/` o compila desde el código fuente.
+1. Descarga el archivo `.jar` desde [Releases](https://github.com/Fokend/FokendLegendaryWepons/releases/latest) o compila desde el código fuente.
 2. Coloca el `.jar` en la carpeta `plugins/` y reinicia el servidor.
 3. Ajusta `plugins/FokendLegendaryWepons/config.yml` si lo deseas y ejecuta `/legendary reload`.
 
