@@ -66,6 +66,7 @@ import org.bukkit.util.Vector;
 import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
 
+// Главный файл. Да, Wepons. Опечатка старше некоторых игроков, уже не чиним, это бренд.
 public class FokendLegendaryWepons extends JavaPlugin {
     static final String ID_CB_ORANGE = "cb_orange";
     static final String ID_CB_PURPLE = "cb_purple";
@@ -116,7 +117,6 @@ public class FokendLegendaryWepons extends JavaPlugin {
 
     static final boolean HAMMER_HITS_MOBS = false;
 
-
     final Object fileLock = new Object();
     final MiniMessage mm = MiniMessage.miniMessage();
     final Map<UUID, UUID> raDolls = new ConcurrentHashMap<>();
@@ -149,20 +149,15 @@ public class FokendLegendaryWepons extends JavaPlugin {
     final Map<UUID, Integer> lastThompsonHitTick = new ConcurrentHashMap<>();
 
     File soulFile;
-    /** Legend Chronicle + Legend Call; null when disabled or when its database could not be opened. */
     Chronicle chronicle;
     DeathNoteListener deathNote;
-    /** The one key that marks an item as a legendary; its value is the legendary id. */
     NamespacedKey weaponKey;
-    /** Older builds also wrote the id here. Read only to migrate old items, see {@link #migrateLegacyId}. */
     NamespacedKey legacyIdKey;
     NamespacedKey throwSessionKey;
     NamespacedKey frozenKey;
     NamespacedKey runKey;
     NamespacedKey wardenHpKey;
 
-
-    /** Kill switch: name used in /legendary disable|enable -> legendary id checked by the ability listeners. */
     static final Map<String, String> ABILITY_SWITCHES = Map.ofEntries(
             Map.entry("ra_blade", ID_RA_BLADE), Map.entry("chaos_boomerang", ID_CHAOS_BOOMERANG),
             Map.entry("warden_helmet", ID_WARDEN_HELMET), Map.entry("twins_sword", ID_TWINS_SWORD),
@@ -171,7 +166,6 @@ public class FokendLegendaryWepons extends JavaPlugin {
             Map.entry("soul_bow", ID_SOUL_BOW), Map.entry("death_note", "death_note"),
             Map.entry("fate_scales", "fate_scales"), Map.entry("fate_lightning", "fate_lightning"),
             Map.entry("devourer_helmet", ID_DEVOURER_HELMET));
-    /** Legendary ids whose active abilities are switched off by an admin (persisted in disabled-abilities.yml). */
     final Set<String> disabledAbilities = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Long> disabledNotice = new ConcurrentHashMap<>();
 
@@ -190,8 +184,6 @@ public class FokendLegendaryWepons extends JavaPlugin {
         this.frozenKey = new NamespacedKey(this, "time_frozen");
         this.runKey = new NamespacedKey(this, "mask_run");
         this.wardenHpKey = new NamespacedKey(this, "warden_hp");
-        // Loads souls.yml (also holds crafted_uniques) and sets soulFile; without it saveSouls() throws
-        // and the one-craft-per-server limit is lost on restart.
         this.loadSouls();
         this.loadDisabledAbilities();
 
@@ -261,7 +253,6 @@ public class FokendLegendaryWepons extends JavaPlugin {
             }
         }
 
-        // Happy mask passive effects (Warden helmet is handled by WardenHelmetListener's task)
         new BukkitRunnable() {
             @Override
             public void run() {
@@ -274,7 +265,6 @@ public class FokendLegendaryWepons extends JavaPlugin {
             }
         }.runTaskTimer(this, 0L, 40L);
 
-        // Default mask sneak-to-sprint charge & speed boost
         new BukkitRunnable() {
             @Override
             public void run() {
@@ -323,7 +313,6 @@ public class FokendLegendaryWepons extends JavaPlugin {
             }
         }.runTaskTimer(this, 0L, 5L);
 
-        // Default mask mid-air hover
         new BukkitRunnable() {
             @Override
             public void run() {
@@ -392,7 +381,6 @@ public class FokendLegendaryWepons extends JavaPlugin {
         this.cooldowns.startTasks();
     }
 
-    /** The old LegendaryWeapons plugin registers the same /legendary command; tell the admin to remove it. */
     private void warnAboutLegacyPlugin() {
         for (org.bukkit.plugin.Plugin other : this.getServer().getPluginManager().getPlugins()) {
             if (other != this && ("LegendaryWeapons".equalsIgnoreCase(other.getName())
@@ -482,7 +470,6 @@ public class FokendLegendaryWepons extends JavaPlugin {
         this.maskSneakStart.clear();
         this.maskRunUntil.clear();
         this.saveSouls();
-        // Last: everything above may still move legendaries (boomerangs returned, items dropped).
         if (this.chronicle != null) {
             this.chronicle.close();
             this.chronicle = null;
@@ -535,7 +522,6 @@ public class FokendLegendaryWepons extends JavaPlugin {
             PersistentDataContainer pdc = meta.getPersistentDataContainer();
             pdc.remove(this.weaponKey);
             pdc.remove(this.legacyIdKey);
-            // Display copies must not carry the chronicle instance either.
             pdc.remove(new NamespacedKey(this, "legend_uid"));
             pdc.remove(new NamespacedKey(this, "legend_gen"));
             if (this.throwSessionKey != null) pdc.remove(this.throwSessionKey);
@@ -544,10 +530,6 @@ public class FokendLegendaryWepons extends JavaPlugin {
         return copy;
     }
 
-    /**
-     * Logs a failure with its stack trace the first time it happens at {@code where}.
-     * Used for best-effort calls inside per-tick tasks, where logging every failure would flood the console.
-     */
     void warnOnce(String where, Throwable t) {
         if (this.reportedFailures.add(where)) {
             this.getLogger().log(java.util.logging.Level.WARNING,
@@ -589,14 +571,9 @@ public class FokendLegendaryWepons extends JavaPlugin {
         }
         PersistentDataContainer pdc = item.getItemMeta().getPersistentDataContainer();
         String id = pdc.get(this.weaponKey, PersistentDataType.STRING);
-        // Items that have not been through migrateLegacyId yet (e.g. sitting in an unopened chest).
         return id != null ? id : this.legacyId(pdc);
     }
 
-    /**
-     * Rewrites an item that still carries an id under one of the old keys so that it carries it under
-     * {@link #weaponKey} only. Returns true when the item was changed.
-     */
     boolean migrateLegacyId(ItemStack item) {
         if (item == null || item.getType().isAir() || !item.hasItemMeta()) {
             return false;
@@ -625,7 +602,6 @@ public class FokendLegendaryWepons extends JavaPlugin {
         if (id != null) {
             return id;
         }
-        // The original LegendaryWeapons plugin, before this one replaced it.
         String oldest = pdc.get(new NamespacedKey("legendaryweapons", "weapon"), PersistentDataType.STRING);
         if (oldest == null) {
             return null;
@@ -640,10 +616,6 @@ public class FokendLegendaryWepons extends JavaPlugin {
         };
     }
 
-    /**
-     * Kill switch check for ability triggers. Item protections and passive bookkeeping do not call this,
-     * so a disabled legendary still cannot be dropped, duped or lost; only its active ability stops.
-     */
     void clearDisabledNotice(UUID id) {
         this.disabledNotice.remove(id);
     }
@@ -987,8 +959,6 @@ public class FokendLegendaryWepons extends JavaPlugin {
                     double distSq = Math.min(le.getLocation().distanceSquared(loc), center.distanceSquared(loc));
                     if (distSq <= radiusSq) {
                         if (this.lastThompsonHitTick.size() > 256) {
-                            // Keys are entity UUIDs (mobs too) that are never removed otherwise:
-                            // only entries of the current tick are relevant for the dedup.
                             this.lastThompsonHitTick.values().removeIf(t -> t != currentTick);
                         }
                         Integer prevTick = this.lastThompsonHitTick.put(le.getUniqueId(), currentTick);
@@ -1284,5 +1254,4 @@ public class FokendLegendaryWepons extends JavaPlugin {
 
     static record LockState(boolean ai, boolean gravity, boolean invulnerable) {
     }
-
 }

@@ -17,7 +17,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 
-/** /revive: bring a soulless player back at the cost of the reviver's hearts. */
+// Вернуть друга с того света за пять сердец. Скидок нет.
 final class ReviveCommand implements CommandExecutor, TabCompleter {
     private final FokendLegendaryWepons plugin;
 

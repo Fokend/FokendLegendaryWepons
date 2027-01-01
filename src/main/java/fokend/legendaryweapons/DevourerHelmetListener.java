@@ -26,18 +26,7 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
-/**
- * Passive abilities for the Devourer Helmet (Шлем Пожирателя):
- * <ol>
- *   <li>Hunger: killing a mob restores 1 heart, while hunger exhaustion drains twice as fast.</li>
- *   <li>Devour: taking real non-lethal damage consumes one random eligible item (food, diamond+ weapon,
- *       or diamond+ armor) from the main inventory (slots 0-35, never legendaries or equipped armor)
- *       and grants the corresponding buff.</li>
- * </ol>
- *
- * <p>Stateless by design: armor attributes live on the item itself and cooldowns live in
- * {@link CooldownManager}, so there are no per-player maps or tasks that can leak memory.
- */
+// Шлем, который жрёт твои вещи. Да, специально. Нет, не вернёт.
 final class DevourerHelmetListener implements Listener {
     static final String COOLDOWN_KEY = "devourer_devour";
     private static final int MAIN_INVENTORY_SLOTS = 36;
@@ -77,7 +66,6 @@ final class DevourerHelmetListener implements Listener {
             try {
                 set.add(Material.valueOf(extra));
             } catch (IllegalArgumentException ignored) {
-                // Only present on versions with spears (1.21.11+).
             }
         }
         return set;
@@ -87,7 +75,6 @@ final class DevourerHelmetListener implements Listener {
         return this.plugin.isLegendary(player.getInventory().getHelmet(), FokendLegendaryWepons.ID_DEVOURER_HELMET);
     }
 
-    /** Classifies an inventory item for Devour, returning {@code null} if it must never be eaten. */
     DevourCategory classify(ItemStack stack) {
         if (stack == null || stack.getAmount() <= 0) {
             return null;
@@ -96,7 +83,6 @@ final class DevourerHelmetListener implements Listener {
         if (mat.isAir()) {
             return null;
         }
-        // Never destroy any legendary item or crafting core.
         if (this.plugin.getId(stack) != null) {
             return null;
         }
@@ -112,7 +98,6 @@ final class DevourerHelmetListener implements Listener {
         return null;
     }
 
-    /** Passive 1A: killing a mob restores configurable HP (default 2.0 = 1 heart). */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMobDeath(EntityDeathEvent e) {
         LivingEntity dead = e.getEntity();
@@ -149,7 +134,6 @@ final class DevourerHelmetListener implements Listener {
         }
     }
 
-    /** Passive 1B: hunger drains twice as fast while the helmet is worn. */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onExhaustion(EntityExhaustionEvent e) {
         if (!(e.getEntity() instanceof Player player)) {
@@ -171,7 +155,6 @@ final class DevourerHelmetListener implements Listener {
         }
     }
 
-    /** Passive 2: taking real non-lethal damage consumes one eligible item from slots 0-35 for a buff. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerDamage(EntityDamageEvent e) {
         if (!(e.getEntity() instanceof Player player)) {
@@ -188,7 +171,6 @@ final class DevourerHelmetListener implements Listener {
         if (finalDamage <= 0.0D) {
             return;
         }
-        // Do not consume inventory items on a lethal blow (avoids pointless loss & death-drop desync).
         if (player.getHealth() - finalDamage <= 0.0D) {
             return;
         }
@@ -220,11 +202,9 @@ final class DevourerHelmetListener implements Listener {
             return;
         }
 
-        // Prepare buff and cooldown BEFORE mutating the inventory so a bad config/state can never delete an item without reward.
         long cooldownMs = this.plugin.balance.cooldownMs("devourer_devour");
         DevourReward reward = this.buildReward(category);
 
-        // Consume exactly 1 unit atomically through setItem so there are no ghost stacks or dupes.
         if (chosen.getAmount() > 1) {
             ItemStack remaining = chosen.clone();
             remaining.setAmount(chosen.getAmount() - 1);

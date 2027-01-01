@@ -6,10 +6,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.LongSupplier;
 
-/**
- * Play sessions, for Legend Call's activity check. A session row is opened on join and its end is moved
- * forward periodically and on quit, so a crash loses at most one touch interval.
- */
+// Знает, сколько ты реально играл, а сколько стоял в афк и врал друзьям.
 final class ActivityTracker {
     private final ChronicleDatabase db;
     private final LongSupplier clock;

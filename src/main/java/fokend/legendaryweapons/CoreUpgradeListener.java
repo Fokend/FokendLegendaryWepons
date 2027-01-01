@@ -17,6 +17,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
 
+// Казино. Шанс 10%, но ты же чувствуешь, что сейчас точно повезёт.
 final class CoreUpgradeListener implements Listener {
     private static final Random RANDOM = new Random();
     private final FokendLegendaryWepons plugin;
@@ -68,7 +69,7 @@ final class CoreUpgradeListener implements Listener {
             plans.put(inventory, plan);
         }
 
-        // Keep the preview neutral. The random roll happens only when the player takes the result.
+        // В предпросмотре молчим как рыба. Кубик кидаем, только когда забрал.
         ItemStack preview = target.clone();
         preview.setAmount(1);
         event.setResult(preview);
@@ -89,7 +90,7 @@ final class CoreUpgradeListener implements Listener {
             player.sendMessage("§cДля обработки ядра нужен как минимум 1 уровень опыта.");
             return;
         }
-        // Require output space before rolling, so a full inventory cannot be used to reroll attempts.
+        // Сначала место в инвентаре, потом казино. Иначе найдут способ перекручивать.
         if (!hasOutputSpace(player, event)) {
             player.sendMessage("§cОсвободи место в инвентаре (или на курсоре), чтобы обработать ядро.");
             return;
@@ -127,7 +128,6 @@ final class CoreUpgradeListener implements Listener {
         ItemMeta meta = target.getItemMeta();
         List<Enchantment> enchants = new ArrayList<>();
         for (Map.Entry<Enchantment, Integer> entry : meta.getEnchants().entrySet()) {
-            // Deliberately ignore vanilla max levels: each core adds exactly one level.
             if (entry.getValue() < Integer.MAX_VALUE) enchants.add(entry.getKey());
         }
         if (enchants.isEmpty()) return new Outcome(target.clone(), false, false, null);

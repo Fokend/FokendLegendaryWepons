@@ -12,6 +12,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
+// Мост между «я нажал ПКМ» и «почему ничего не произошло».
 final class EntityRightClickBridge implements Listener {
     private final FokendLegendaryWepons plugin;
 

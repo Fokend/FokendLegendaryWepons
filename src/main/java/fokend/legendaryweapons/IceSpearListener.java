@@ -24,6 +24,7 @@ import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 import org.joml.Vector3f;
 
+// Морозное копьё. В Казахстане зимой работает без плагина.
 final class IceSpearListener implements Listener {
     final FokendLegendaryWepons plugin;
 
@@ -130,7 +131,6 @@ final class IceSpearListener implements Listener {
                         && !le.isDead()
                         && IceSpearListener.this.plugin.lockStates.containsKey(victimId)
                         && this.ticks < 60) {
-                    // Counteract post-event melee knockback so the frozen target stays anchored in the ice
                     le.setVelocity(new Vector(0, 0, 0));
                     if (!(le instanceof Player) && le.getWorld().equals(anchorLoc.getWorld())) {
                         Location cur = le.getLocation();

@@ -5,7 +5,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.RecipeChoice;
 import org.bukkit.inventory.ShapedRecipe;
 
-/** Registers the crafting recipes of all legendaries and checks that the server accepted them. */
+// Поваренная книга. Ингредиенты: незерит, слёзы, три ночи фарма.
 final class RecipeManager {
     private final FokendLegendaryWepons plugin;
 
@@ -151,8 +151,6 @@ final class RecipeManager {
         rMagnet.setIngredient('N', Material.NETHERITE_INGOT);
         this.plugin.getServer().addRecipe(rMagnet);
 
-        // The Happy Mask is only the worn form of the Chaos Mask, not a separate craft.
-        // Remove the old recipe so it disappears after a reload too.
         this.plugin.getServer().removeRecipe(new NamespacedKey(this.plugin, "happy_mask"));
 
         NamespacedKey kDeath = new NamespacedKey(this.plugin, "death_note");

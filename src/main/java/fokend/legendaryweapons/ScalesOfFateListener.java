@@ -44,6 +44,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
+// Пятьдесят на пятьдесят: или повезёт, или нет.
 final class ScalesOfFateListener implements Listener {
    private static final List<PotionEffectType> DEBUFFS;
    private static final List<PotionEffectType> BUFFS;
@@ -111,7 +112,6 @@ final class ScalesOfFateListener implements Listener {
             }
          }
       }
-
    }
 
    private static boolean coin() {
@@ -145,9 +145,7 @@ final class ScalesOfFateListener implements Listener {
                   if (src != null) {
                      this.damageGuard.remove(src.getUniqueId());
                   }
-
                }
-
             }
          }
       }
@@ -159,7 +157,6 @@ final class ScalesOfFateListener implements Listener {
       if (!target.isDead()) {
          target.setFireTicks(Math.max(target.getFireTicks(), fireTicks));
       }
-
    }
 
    @EventHandler(
@@ -177,7 +174,6 @@ final class ScalesOfFateListener implements Listener {
                   } else {
                      this.goodFate(p);
                   }
-
                }
             }
          }
@@ -258,7 +254,6 @@ final class ScalesOfFateListener implements Listener {
             p.sendMessage(moira(false, "«Молния Судьбы» на 20 секунд."));
             p.getWorld().playSound(p.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.4F, 1.8F);
          }
-
       }
    }
 
@@ -340,7 +335,6 @@ final class ScalesOfFateListener implements Listener {
                return;
             }
          }
-
       }
    }
 
@@ -355,7 +349,6 @@ final class ScalesOfFateListener implements Listener {
       if (this.isLightning(e.getItemDrop().getItemStack())) {
          e.setCancelled(true);
       }
-
    }
 
    @EventHandler(
@@ -365,7 +358,6 @@ final class ScalesOfFateListener implements Listener {
       if (this.isLightning(e.getItemInHand())) {
          e.setCancelled(true);
       }
-
    }
 
    @EventHandler(
@@ -374,7 +366,6 @@ final class ScalesOfFateListener implements Listener {
    public void onClick(InventoryClickEvent e) {
       if (e.getView().getTopInventory().getType() != InventoryType.CRAFTING) {
          boolean involved = this.isLightning(e.getCurrentItem()) || this.isLightning(e.getCursor());
-         // Number keys and the off-hand key move an item that is neither the cursor nor the clicked slot.
          if (!involved && e.getClick() == ClickType.NUMBER_KEY && e.getHotbarButton() >= 0) {
             involved = this.isLightning(e.getWhoClicked().getInventory().getItem(e.getHotbarButton()));
          }
@@ -386,13 +377,10 @@ final class ScalesOfFateListener implements Listener {
             if (topClicked || e.isShiftClick()) {
                e.setCancelled(true);
             }
-
          }
       }
    }
 
-   // Dragging the item across slots of an open container would also move it out of the player inventory,
-   // where the expiry task can no longer remove it.
    @EventHandler(
       ignoreCancelled = true
    )

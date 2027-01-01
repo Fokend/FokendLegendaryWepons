@@ -14,10 +14,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.scheduler.BukkitTask;
 
-/**
- * Legend Chronicle + Legend Call, wired together. If the database cannot be opened the plugin keeps working
- * without them (and says so loudly in the log).
- */
+// Летопись. Помнит всё, как твоя бывшая.
 final class Chronicle implements Listener {
     final FokendLegendaryWepons plugin;
     final ChronicleDatabase db;
@@ -47,7 +44,6 @@ final class Chronicle implements Listener {
         try {
             db.open().get(15, TimeUnit.SECONDS);
             Chronicle c = new Chronicle(plugin, db);
-            // Startup only: a one-off wait for the data, never during gameplay.
             c.registry.load();
             c.call.installedAt = db.installedAt(c.registry.now()).get(15, TimeUnit.SECONDS);
             c.enable();
@@ -81,7 +77,6 @@ final class Chronicle implements Listener {
         this.tasks.add(scheduler.runTaskTimer(this.plugin, this.call::tick, 20L * 60, callTicks));
         this.tasks.add(scheduler.runTaskLater(this.plugin, this.call::verifyReleased, 20L * 60));
 
-        // /reload or a late enable: players already online.
         for (Player p : this.plugin.getServer().getOnlinePlayers()) {
             this.registry.names.put(p.getUniqueId(), p.getName());
             this.activity.join(p.getUniqueId());
@@ -105,7 +100,6 @@ final class Chronicle implements Listener {
         HandlerList.unregisterAll(this.tracker);
         HandlerList.unregisterAll(this.menuClicks);
         HandlerList.unregisterAll(this);
-        // Online players: record where they are (Legend Call uses it) and close their sessions.
         for (Player p : this.plugin.getServer().getOnlinePlayers()) {
             try {
                 this.tracker.scanPlayer(p);

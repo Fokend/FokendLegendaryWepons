@@ -52,11 +52,11 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
+// Слепой, зато с лазером.
 final class WardenHelmetListener implements Listener {
     final FokendLegendaryWepons plugin;
     private final Map<UUID, Long> swapCooldowns = new ConcurrentHashMap<>();
 
-    /** 500 ms anti-spam stamps: dropped on quit so the map is bounded by online players. */
     @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.MONITOR)
     public void onQuitClearSwap(org.bukkit.event.player.PlayerQuitEvent e) {
         this.swapCooldowns.remove(e.getPlayer().getUniqueId());
@@ -144,9 +144,6 @@ final class WardenHelmetListener implements Listener {
 
         warden.setTarget(null);
 
-        // The Bukkit API cannot clear the warden's brain memories, so this reaches into the server
-        // internals by reflection. It breaks when Mojang renames things; then the warden calms down a
-        // little later than it should, which is why a failure is logged once and otherwise ignored.
         try {
             Method getHandle = warden.getClass().getMethod("getHandle");
             Object handle = getHandle.invoke(warden);
@@ -291,7 +288,6 @@ final class WardenHelmetListener implements Listener {
             Material.ARMOR_STAND, Material.ITEM_FRAME, Material.GLOW_ITEM_FRAME, Material.PAINTING,
             Material.END_CRYSTAL, Material.NAME_TAG);
 
-    /** True when the item already does something on right click in vanilla (eat, block, throw, place, equip...). */
     static boolean hasVanillaRightClickUse(ItemStack item) {
         if (item == null || item.getType().isAir()) {
             return false;
@@ -345,7 +341,6 @@ final class WardenHelmetListener implements Listener {
             if (this.hasRightClickAbility(mainId, p.isSneaking())) {
                 return;
             }
-            // Eating, blocking, throwing, placing etc. must not fire the beam; SHIFT+RMB still forces it.
             if (!p.isSneaking() && mainId == null && hasVanillaRightClickUse(mainHand)) {
                 return;
             }

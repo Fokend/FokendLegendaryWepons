@@ -13,13 +13,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
-/**
- * How a legendary looks: name, description and tooltip frame. Numbers in descriptions come from config.yml.
- *
- * <p>{@link #apply} also refreshes items made by older builds. It only touches the name, the lore and the
- * tooltip frame; enchantments, damage, the id and the chronicle stamp stay as they are. Crafting cores are
- * not styled here on purpose: recipes match them exactly, so a core with a different lore stops working.
- */
+// Делает красиво. Без этого файла Клинок Ра был бы просто мечом из Алиэкспресса.
 final class LegendStyle {
     private static final TextColor KIND = TextColor.color(0x8A8A99);
     private static final TextColor BODY = TextColor.color(0xB4B4C2);
@@ -30,7 +24,6 @@ final class LegendStyle {
     private static final String FATE_SCALES = "fate_scales";
     private static final String FATE_LIGHTNING = "fate_lightning";
 
-    /** Names given by older builds. Anything else on the item is a name somebody chose, and it is kept. */
     private static final Set<String> OLD_NAMES = Set.of(
             "☀ Гелиос, Клинок Бога Ра", "🌀 Потрошитель Бездны • Бумеранг Хаоса", "👁 Корона Глубин • Лик Хранителя",
             "⚔ Эхо Дуальности • Меч Близнецов", "🧲 Полюс Гравитации • Магнитник", "⏳ Хроносфера • Часы Вечности",
@@ -47,9 +40,6 @@ final class LegendStyle {
         this.markKey = new NamespacedKey(plugin, "style_mark");
     }
 
-    // ------------------------------------------------------------------ names
-
-    /** Plain name used on the item, in /legends and in announcements. Null when the id has no style. */
     static String title(String id) {
         return switch (id) {
             case FokendLegendaryWepons.ID_RA_BLADE -> "Клинок Ра";
@@ -120,7 +110,6 @@ final class LegendStyle {
         };
     }
 
-    /** The frame drawn around the tooltip, one per legendary; see assets/legendary in the resource pack. */
     private static String frame(String id) {
         return switch (id) {
             case FokendLegendaryWepons.ID_ICE_SPEAR_ICE, FokendLegendaryWepons.ID_ICE_SPEAR_SPIKE -> FokendLegendaryWepons.ID_ICE_SPEAR;
@@ -131,9 +120,6 @@ final class LegendStyle {
         };
     }
 
-    // ------------------------------------------------------------------ description
-
-    /** Collects description lines: a quote, abilities ("key, name, cooldown" plus text) and a footer. */
     private final class Lines {
         final List<Component> out = new ArrayList<>();
         final TextColor accent;
@@ -324,9 +310,6 @@ final class LegendStyle {
         return (h == Math.rint(h) ? String.valueOf((long) h) : String.valueOf(h)) + (h == 1.0D ? " сердце" : " серд.");
     }
 
-    // ------------------------------------------------------------------ applying
-
-    /** Brings one item to the current look. Returns true when the item was changed. */
     boolean apply(ItemStack item) {
         String id = this.plugin.getId(item);
         if (id == null || title(id) == null) {
@@ -340,7 +323,6 @@ final class LegendStyle {
         return true;
     }
 
-    /** Same as {@link #apply(ItemStack)} for code that is already editing the item's meta. */
     boolean apply(ItemMeta meta, String id) {
         boolean worn = FokendLegendaryWepons.ID_DEFAULT_MASK.equals(id) && meta.hasCustomModelData()
                 && meta.getCustomModelData() == FokendLegendaryWepons.CMD_HAPPY_MASK;
@@ -368,7 +350,6 @@ final class LegendStyle {
                 || text.equals(title(FokendLegendaryWepons.ID_HAPPY_MASK));
     }
 
-    /** Lines another plugin put above our description (FokendCustomEnchants does that) are kept. */
     private List<Component> linesAbove(List<Component> current, String id) {
         if (current != null) {
             for (int i = 0; i < current.size(); i++) {

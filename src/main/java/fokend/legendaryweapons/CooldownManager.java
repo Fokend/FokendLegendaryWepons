@@ -11,16 +11,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
 
-/**
- * Per-player ability cooldowns and the action-bar cooldown HUD.
- *
- * <p>Cooldowns are keyed by {@code "<uuid>:<ability>"} and store only their start time. Durations are
- * looked up in config.yml on every check, so a reload applies to cooldowns that are already running.
- */
+// Отдел «подожди ещё чуть-чуть».
 final class CooldownManager {
-
     static final int BAR_LENGTH = 10;
-    /** Finished cooldowns are dropped by the periodic cleanup once they are at least this old. */
     private static final long STALE_AFTER_MS = 600_000L;
     private static final long PRIORITY_MESSAGE_MS = 2_000L;
 
@@ -54,24 +47,19 @@ final class CooldownManager {
         this.priorityUntil.clear();
     }
 
-    // ---- cooldowns ----
-
     boolean isOnCooldown(Player p, String key) {
         return this.remaining(p, key) > 0L;
     }
 
-    /** Remaining time in ms. The duration comes from {@code cooldowns.<key>} in config.yml. */
     long remaining(Player p, String key) {
         Long started = this.startedAt.get(fullKey(p.getUniqueId(), key));
         return started == null ? 0L : Math.max(0L, started + this.balance.cooldownMs(key) - System.currentTimeMillis());
     }
 
-    /** Remaining time rounded up to whole seconds, for "wait N s" messages. */
     long remainingSeconds(Player p, String key) {
         return this.remaining(p, key) / 1000L + 1L;
     }
 
-    /** Starts a cooldown and shows it on the action-bar HUD. */
     void start(Player p, String key, String displayName) {
         String fullKey = fullKey(p.getUniqueId(), key);
         this.startedAt.put(fullKey, System.currentTimeMillis());
@@ -79,24 +67,18 @@ final class CooldownManager {
         this.selected.put(p.getUniqueId(), key);
     }
 
-    /** Starts a cooldown without showing it on the HUD (e.g. fire-rate limits). */
     void startSilent(Player p, String key) {
         this.startedAt.put(fullKey(p.getUniqueId(), key), System.currentTimeMillis());
     }
 
-    /** Forgets everything about a player (on quit). */
+    // Время старта НЕ удаляем! Один умник перезаходил и сбрасывал себе все кулдауны.
     void clear(UUID playerId) {
         String prefix = playerId + ":";
-        // startedAt is intentionally kept: removing it on quit let players reset every legendary cooldown
-        // by relogging. Old entries are dropped by purgeStale() once the cooldown is long over.
         this.hud.keySet().removeIf(k -> k.startsWith(prefix));
         this.selected.remove(playerId);
         this.priorityUntil.remove(playerId);
     }
 
-    // ---- action bar ----
-
-    /** Shows a message on the action bar and holds the cooldown HUD off it for a moment. */
     void sendPriorityActionBar(Player p, Component msg) {
         this.priorityUntil.put(p.getUniqueId(), System.currentTimeMillis() + PRIORITY_MESSAGE_MS);
         p.sendActionBar(msg);

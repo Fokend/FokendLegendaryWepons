@@ -10,11 +10,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
-/**
- * Brings old legendary items up to date as they come into view: moves the id to the current key and
- * refreshes the name and description ({@link LegendStyle}). Runs on a player's inventory and ender chest
- * on join, on any container when it is opened, and on items picked up from the ground.
- */
+// Переводит старые вещи на новый формат. Бабушкин сервант, но в NBT.
 final class LegacyItemMigrationListener implements Listener {
     private final FokendLegendaryWepons plugin;
 

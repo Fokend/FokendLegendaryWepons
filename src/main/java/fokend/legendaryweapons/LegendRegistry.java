@@ -27,17 +27,9 @@ import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.event.inventory.InventoryType;
 
-/**
- * The rules of the Legend Chronicle. Everything here runs on the server thread; the database only persists
- * what this class decided.
- *
- * <p>Validity of an item is decided against the records, never by the item alone: an item is the live
- * instance of its type only if its uid is the live record of that type and its generation equals the
- * record's. Anything else is a copy. Copies are never destroyed: they are moved to quarantine, where an
- * admin can approve (make it the live instance) or discard them.
- */
+// Паспортный стол. Кто владелец, откуда взял, почему копия.
 final class LegendRegistry {
-    /** Legendaries that have a chronicle. Temporary and visual ids (lightning, spear ice, mask forms) and cores do not. */
+    // Элита. Молния, лёд и ядра в список не прошли по фейсконтролю.
     static final List<String> ORDER = List.of(
             FokendLegendaryWepons.ID_RA_BLADE, FokendLegendaryWepons.ID_CHAOS_BOOMERANG,
             FokendLegendaryWepons.ID_TWINS_SWORD, FokendLegendaryWepons.ID_WARDEN_HELMET,
@@ -46,21 +38,18 @@ final class LegendRegistry {
             FokendLegendaryWepons.ID_ICE_SPEAR, FokendLegendaryWepons.ID_DEFAULT_MASK,
             FokendLegendaryWepons.ID_SOUL_BOW, "death_note", "fate_scales");
     static final Set<String> CHRONICLED = Set.copyOf(ORDER);
-    /** The Death Note's owner is a secret of its own mechanic (/check), so the chronicle never names it publicly. */
+    // Кто владеет тетрадью, не говорим. Даже если очень просят. Даже если плачут.
     static final String SECRET_TYPE = "death_note";
 
+    // IGNORE: не наше. OK: живи. REWRITE: штамп поставили, верни вещь на место.
+    // QUARANTINE: это копия, в изолятор её, и не забудь удалить у игрока.
     enum Verdict {
-        /** Not a chronicled legendary. */
         IGNORE,
-        /** Valid; the item was not changed. */
         OK,
-        /** Valid; the item was stamped and must be written back to where it was read from. */
         REWRITE,
-        /** A copy; it has been recorded in quarantine and the caller must remove it. */
         QUARANTINE
     }
 
-    /** Where an item was seen. {@code player} is the holder for PLAYER/ENDER_CHEST and the viewer otherwise. */
     record Sighting(LegendRecord.Holder kind, UUID player, UUID entity, Location loc) {
         String key() {
             return placeKey(this.kind, this.kind == LegendRecord.Holder.GROUND ? this.entity : this.player,
@@ -96,7 +85,6 @@ final class LegendRegistry {
 
     final Map<UUID, LegendRecord> byUid = new HashMap<>();
     final Map<String, LegendRecord> liveByType = new HashMap<>();
-    /** Read by the async chat-free GUI code only on the server thread; concurrent maps for safety on reload. */
     final Map<UUID, String> names = new ConcurrentHashMap<>();
     final Map<UUID, String> ips = new ConcurrentHashMap<>();
     final Set<UUID> sightedSinceStart = new java.util.HashSet<>();
@@ -120,7 +108,6 @@ final class LegendRegistry {
         }
     }
 
-    /** Loads records and the name/IP cache. Called once at enable; waiting here does not stall gameplay. */
     void load() throws Exception {
         this.byUid.clear();
         this.liveByType.clear();
@@ -130,7 +117,6 @@ final class LegendRegistry {
             if (rec.live()) {
                 LegendRecord clash = this.liveByType.put(rec.type, rec);
                 if (clash != null) {
-                    // The unique index makes this impossible unless the file was edited by hand.
                     this.plugin.getLogger().severe("[Chronicle] two live records for " + rec.type + ": " + clash.uid + ", " + rec.uid);
                 }
             }
@@ -147,8 +133,6 @@ final class LegendRegistry {
         }
     }
 
-    // ------------------------------------------------------------------ queries
-
     LegendRecord live(String type) {
         return this.liveByType.get(type);
     }
@@ -158,7 +142,6 @@ final class LegendRegistry {
         return id != null && CHRONICLED.contains(id);
     }
 
-    /** True if crafting a new instance of this type is allowed (no live instance exists). */
     boolean canCreate(String type) {
         return !CHRONICLED.contains(type) || !this.liveByType.containsKey(type);
     }
@@ -175,12 +158,6 @@ final class LegendRegistry {
         return n != null ? n : id.toString().substring(0, 8);
     }
 
-    // ------------------------------------------------------------------ sightings
-
-    /**
-     * Validates one sighting of an item and updates its record. Returns what the caller must do with the item.
-     * Call {@link #quarantineDuplicate} instead for copies already known to be duplicates within one scan.
-     */
     Verdict observe(ItemStack item, Sighting s) {
         requireMainThread();
         String type = this.plugin.getId(item);
@@ -195,7 +172,6 @@ final class LegendRegistry {
         LegendRecord rec = this.byUid.get(uid);
         if (rec == null) {
             if (this.liveByType.get(type) == null) {
-                // A stamped item the database does not know (e.g. the database file was lost): take it in as live.
                 rec = this.newRecord(uid, type, Math.max(gen, 1), s);
                 List<ChronicleDatabase.HistoryRow> hist = new ArrayList<>();
                 hist.add(this.history(rec, null, rec.owner, TransferReason.ADOPTED, s.loc(), null));
@@ -238,7 +214,6 @@ final class LegendRegistry {
 
     enum Presence { GONE, STILL_THERE, UNVERIFIABLE }
 
-    /** Is the item still at the record's last place (which differs from the current sighting)? */
     Presence presence(LegendRecord rec, Sighting s) {
         switch (rec.holder) {
             case PLAYER -> {
@@ -266,7 +241,6 @@ final class LegendRegistry {
             case CONTAINER -> {
                 World w = rec.world == null ? null : Bukkit.getWorld(rec.world);
                 if (w == null || !w.isChunkLoaded(rec.x >> 4, rec.z >> 4)) {
-                    // Nothing moves items out of an unloaded chunk; still, without seeing it we do not accuse.
                     return Presence.UNVERIFIABLE;
                 }
                 try {
@@ -309,7 +283,6 @@ final class LegendRegistry {
 
     private Verdict adoptOrQuarantine(ItemStack item, String type, Sighting s) {
         if (this.liveByType.get(type) != null) {
-            // An unstamped item of a type that already has a live instance: which one is real is not ours to judge.
             return this.quarantine(item, type, null, 0, "UNSTAMPED_COPY", s);
         }
         LegendRecord rec = this.newRecord(UUID.randomUUID(), type, 1, s);
@@ -372,7 +345,6 @@ final class LegendRegistry {
         return false;
     }
 
-    /** Valid sighting: move the record, transfer ownership if a new player has it. */
     private void apply(LegendRecord rec, ItemStack item, Sighting s) {
         long now = this.now();
         String prevKey = rec.placeKey();
@@ -384,14 +356,13 @@ final class LegendRegistry {
         if (s.personal()) {
             UUID who = s.player();
             if (rec.status == LegendRecord.Status.CALLED) {
-                // Whoever picks up a called legendary ends the call; a stranger becomes its owner.
                 rec.status = LegendRecord.Status.ACTIVE;
                 rec.clearCall();
                 changed = true;
                 if (!who.equals(rec.owner)) {
                     UUID from = rec.owner != null ? rec.owner : rec.hintFrom;
                     if (who.equals(from)) {
-                        from = null; // the former owner found it again: ownership resumes, nothing changed hands
+                        from = null;
                     }
                     hist.add(this.transfer(rec, from, who, TransferReason.LEGEND_CALL, s.loc()));
                 }
@@ -406,7 +377,6 @@ final class LegendRegistry {
             }
         } else if (changed && rec.hint == null
                 && (prevHolder == LegendRecord.Holder.PLAYER || prevHolder == LegendRecord.Holder.ENDER_CHEST)) {
-            // Left a player's hands: remember how, so the next taker's reason is right.
             rec.hint = s.kind() == LegendRecord.Holder.GROUND ? LegendRecord.Hint.DROP : LegendRecord.Hint.STORED;
             rec.hintFrom = prevHolderId;
             rec.hintActor = null;
@@ -476,9 +446,6 @@ final class LegendRegistry {
         this.db.saveLegend(rec.toRow());
     }
 
-    // ------------------------------------------------------------------ hints from other mechanics
-
-    /** A player died with this item on them. Kept until someone picks it up, across restarts and graves. */
     void markDeath(ItemStack item, Player victim, Player killer) {
         LegendRecord rec = this.validRecord(item);
         if (rec == null) {
@@ -498,7 +465,6 @@ final class LegendRegistry {
         this.save(rec);
     }
 
-    /** /refusenote handed the note on; the next taker gets REFUSE_NOTE as the reason. */
     void markRefused(ItemStack note, UUID from) {
         LegendRecord rec = this.validRecord(note);
         if (rec == null) {
@@ -511,7 +477,6 @@ final class LegendRegistry {
         this.save(rec);
     }
 
-    /** The next unstamped item of this type that this player is seen with within 10 s was crafted by them. */
     void expectCraft(String type, UUID player) {
         this.expectedCrafts.put(type, new ExpectedCraft(player, this.now() + 10_000L));
     }
@@ -525,13 +490,6 @@ final class LegendRegistry {
         return rec;
     }
 
-    // ------------------------------------------------------------------ creation, replacement
-
-    /**
-     * Registers an item an admin is about to give as the live instance of its type. If a live instance exists
-     * it is retired first (its copies become stale and go to quarantine when seen); the caller must have had
-     * that confirmed. Returns the stamped item.
-     */
     ItemStack registerGiven(ItemStack item, Player target, UUID admin) {
         requireMainThread();
         String type = this.plugin.getId(item);
@@ -572,8 +530,6 @@ final class LegendRegistry {
         hist.add(this.history(rec, prevOwner, null, TransferReason.RETIRED, null, null));
     }
 
-    // ------------------------------------------------------------------ quarantine
-
     Verdict quarantineDuplicate(ItemStack item, Sighting s) {
         String type = this.plugin.getId(item);
         return this.quarantine(item, type, this.stamp.uid(item), this.stamp.gen(item), "DUPLICATE", s);
@@ -592,7 +548,6 @@ final class LegendRegistry {
         this.db.quarantine(row).whenComplete((id, err) -> {
             boolean failed = err != null || id == null || id < 0;
             if (!this.plugin.isEnabled()) {
-                // Shutting down: no scheduler. The fallback file write is safe from this thread.
                 if (failed) {
                     this.emergencyKeep(row);
                 }
@@ -617,7 +572,6 @@ final class LegendRegistry {
         return Verdict.QUARANTINE;
     }
 
-    /** The database refused a quarantine entry: keep the item in a flat file so it is never lost. */
     private void emergencyKeep(ChronicleDatabase.QuarantineRow row) {
         try {
             java.io.File f = new java.io.File(this.plugin.getDataFolder(), "chronicle-quarantine-fallback.yml");
@@ -636,10 +590,6 @@ final class LegendRegistry {
         }
     }
 
-    /**
-     * Approves a quarantined item: it becomes the live instance of its type and is given to {@code target}.
-     * Any other instance of the type is retired and every other copy of this uid becomes stale.
-     */
     ItemStack approve(ChronicleDatabase.QuarantineRow q, Player target, UUID admin) {
         requireMainThread();
         ItemStack item = LegendStamp.deserialize(q.item());
@@ -683,8 +633,6 @@ final class LegendRegistry {
         this.sightedSinceStart.add(rec.uid);
         return item;
     }
-
-    // ------------------------------------------------------------------ messages
 
     void alert(String dedupKey, String message) {
         long now = this.now();
@@ -744,7 +692,6 @@ final class LegendRegistry {
         return title != null ? title : type;
     }
 
-    /** Public name of an owner: hidden for the Death Note unless the viewer is an admin. */
     String publicOwner(String type, UUID owner, boolean admin) {
         if (owner == null) {
             return "—";

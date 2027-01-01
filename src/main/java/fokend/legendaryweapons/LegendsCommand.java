@@ -17,10 +17,7 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-/**
- * /legends — the chronicle GUI for everyone.
- * Admin: review | approve &lt;id&gt; [player] | discard &lt;id&gt; | info &lt;type&gt; | call &lt;type&gt; | retire &lt;type&gt; confirm
- */
+// /legends: узнать, у кого твоя легендарка, и расстроиться.
 final class LegendsCommand implements CommandExecutor, TabCompleter {
     private static final List<String> ADMIN = List.of("review", "approve", "discard", "info", "call", "retire");
     private final Chronicle chronicle;
@@ -139,7 +136,6 @@ final class LegendsCommand implements CommandExecutor, TabCompleter {
         UUID targetId = target.getUniqueId();
         UUID admin = sender instanceof Player p ? p.getUniqueId() : null;
         ChronicleDatabase db = this.chronicle.db;
-        // Resolve first: only one admin can act on an entry, even if two click at once.
         db.quarantineEntry(id).thenCompose(q -> {
             if (q == null || q.resolved()) {
                 return java.util.concurrent.CompletableFuture.completedFuture((ChronicleDatabase.QuarantineRow) null);

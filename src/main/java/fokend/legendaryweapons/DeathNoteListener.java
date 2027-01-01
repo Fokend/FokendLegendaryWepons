@@ -60,10 +60,12 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 
+// Вписал друга, друг умер, дружба тоже. Всё по аниме.
 final class DeathNoteListener implements Listener {
     static final int TOTAL_PAGES = 55;
     static final int RULE_PAGES = 5;
-    static final int WRITE_PAGES = 50; // 50 writable pages + 5 rule pages = 55 pages total
+    // 50 страниц на врагов и 5 на правила, которые никто не читает.
+    static final int WRITE_PAGES = 50;
     static final int MAX_USES = 50;
     static final String META_DEATH_NOTE_EXECUTING = "death_note_executing";
 
@@ -76,10 +78,7 @@ final class DeathNoteListener implements Listener {
 
     private final Set<UUID> owners = ConcurrentHashMap.newKeySet();
     private final Set<UUID> adventureLocked = ConcurrentHashMap.newKeySet();
-    // Players whose name is currently ciphered (they have Invisibility). Written on the main thread only,
-    // read by the async chat renderer.
     private final Set<UUID> scrambled = ConcurrentHashMap.newKeySet();
-    // Players with the god-eye attribute modifier. Same threading rules as {@link #scrambled}.
     private final Set<UUID> godEyeHolders = ConcurrentHashMap.newKeySet();
     private final Map<UUID, String> deathNoteKills = new ConcurrentHashMap<>();
 
@@ -307,7 +306,6 @@ final class DeathNoteListener implements Listener {
         }
     }
 
-    /** Legend Call took the note away from an inactive owner: they are no longer its (secret) owner. */
     void forgetOwner(UUID id) {
         if (this.owners.contains(id)) {
             this.releaseOwner(id);
@@ -359,7 +357,6 @@ final class DeathNoteListener implements Listener {
     private void lockAndKill(UUID id, String reason) {
         Player v = this.plugin.getServer().getPlayer(id);
         if (v != null && (v.isOp() || v.hasPermission("legendary.admin"))) {
-            // Admins / OPs die from the penalty, but are NOT locked in adventure mode!
             this.adventureLocked.remove(id);
             this.save();
             this.killPlayer(v, reason);
@@ -382,8 +379,6 @@ final class DeathNoteListener implements Listener {
             sender.sendMessage(red("Использование: /dnunlock <ник>"));
             return true;
         }
-        // getOfflinePlayer(String) can block the main thread with a web profile lookup for unknown names;
-        // only online or cached players can be locked, so the cache is enough.
         OfflinePlayer op = this.plugin.getServer().getPlayerExact(args[0]);
         if (op == null) {
             op = this.plugin.getServer().getOfflinePlayerIfCached(args[0]);
@@ -407,11 +402,10 @@ final class DeathNoteListener implements Listener {
         if (victim != null && victim.isOnline() && !victim.isDead() && victim.isValid()) {
             this.deathNoteKills.put(victim.getUniqueId(), reason);
 
-            // Bypasses Ash (Пепел) completely:
             victim.setMetadata(META_DEATH_NOTE_EXECUTING, new FixedMetadataValue(this.plugin, true));
             victim.setMetadata(this.plugin.META_DEATH_REASON, new FixedMetadataValue(this.plugin, "умер от сердечного приступа"));
 
-            // Clear any lingering Ash tags from victim
+            // Снимаем Пепел, а то жертва воскреснет, и будет неловко.
             for (String ns : List.of("fuckenchantsfokend", "fokendenchants")) {
                 victim.getPersistentDataContainer().remove(new NamespacedKey(ns, "ash_active"));
                 victim.getPersistentDataContainer().remove(new NamespacedKey(ns, "ash_expires"));
@@ -478,19 +472,16 @@ final class DeathNoteListener implements Listener {
         return out;
     }
 
-    // Resolves mob by nametag or English EntityType in radius 30
     private static final long MAX_DELAY_TICKS = 72_000L;
 
     private record ResolvedTarget(boolean isPlayer, Player player, LivingEntity mob, String displayName) {}
 
     private ResolvedTarget resolveTarget(Player owner, String query) {
-        // 1. Try Player first
         Player exactPlayer = this.plugin.getServer().getPlayerExact(query);
         if (exactPlayer != null && exactPlayer.isOnline() && exactPlayer.isValid()) {
             return new ResolvedTarget(true, exactPlayer, null, exactPlayer.getName());
         }
 
-        // 2. Try nearby mob with matching nametag (бирка) within 30 blocks
         LivingEntity nearestNamedMob = null;
         double bestDistSq = this.killRadius() * this.killRadius();
         Location ownerLoc = owner.getLocation();
@@ -512,7 +503,6 @@ final class DeathNoteListener implements Listener {
             return new ResolvedTarget(false, null, nearestNamedMob, getEntityCustomName(nearestNamedMob));
         }
 
-        // 3. Try English EntityType within 30 blocks
         EntityType parsedType = parseEntityType(query);
         if (parsedType != null) {
             LivingEntity nearestTypedMob = null;
@@ -641,7 +631,6 @@ final class DeathNoteListener implements Listener {
                 if (parts.length > 1) {
                     try {
                         ticks = Math.max(1L, Long.parseLong(parts[parts.length - 1]));
-                        // if parts.length > 2, the query might have spaces (e.g. "Iron Golem 100")
                         StringBuilder sb = new StringBuilder();
                         for (int k = 0; k < parts.length - 1; k++) {
                             if (k > 0) sb.append(" ");
@@ -649,7 +638,6 @@ final class DeathNoteListener implements Listener {
                         }
                         query = sb.toString();
                     } catch (NumberFormatException ignored) {
-                        // All parts are the query
                         query = line;
                     }
                 }
@@ -658,7 +646,6 @@ final class DeathNoteListener implements Listener {
                 if (allowed <= 0) {
                     reject = "нет прочности";
                 } else if (ticks > MAX_DELAY_TICKS) {
-                    // Unbounded delays kept a scheduled task (and the target objects) alive for days.
                     reject = "задержка больше " + MAX_DELAY_TICKS + " тиков (1 час)";
                 } else if (resolved == null) {
                     reject = "жертва не найдена в радиусе 30 блоков";
@@ -740,8 +727,6 @@ final class DeathNoteListener implements Listener {
         Player owner = this.plugin.getServer().getPlayer(ownerId);
 
         if (target.isPlayer()) {
-            // A delayed entry keeps the Player object from the moment of writing; after a relog that object is
-            // stale (isOnline() == false), so look the victim up again by UUID.
             Player victim = target.player() == null ? null : this.plugin.getServer().getPlayer(target.player().getUniqueId());
             if (victim != null && victim.isOnline() && !victim.isDead() && victim.isValid()) {
                 if (victim.hasPotionEffect(PotionEffectType.INVISIBILITY)) {
@@ -757,10 +742,8 @@ final class DeathNoteListener implements Listener {
                 }
             }
         } else {
-            // Mob target
             LivingEntity mob = target.mob();
             if (mob == null || !mob.isValid() || mob.isDead() || (owner != null && !this.inRange(owner, mob))) {
-                // If the specific mob instance died or moved away, re-check nearest matching mob
                 if (owner != null) {
                     ResolvedTarget freshTarget = resolveTarget(owner, rawQuery);
                     if (freshTarget != null && !freshTarget.isPlayer() && this.inRange(owner, freshTarget.mob())) {
@@ -783,14 +766,12 @@ final class DeathNoteListener implements Listener {
         if (!this.adventureLocked.contains(p.getUniqueId())) return;
         if (e.getNewGameMode() == GameMode.ADVENTURE) return;
 
-        // 1. If player is OP or admin, never lock them out and clean up lock:
         if (p.isOp() || p.hasPermission("legendary.admin")) {
             this.adventureLocked.remove(p.getUniqueId());
             this.save();
             return;
         }
 
-        // 2. If gamemode was changed by command (Console or admin) or plugin, unlock them:
         if (e.getCause() == PlayerGameModeChangeEvent.Cause.COMMAND || e.getCause() == PlayerGameModeChangeEvent.Cause.PLUGIN) {
             this.adventureLocked.remove(p.getUniqueId());
             this.save();
@@ -798,7 +779,6 @@ final class DeathNoteListener implements Listener {
             return;
         }
 
-        // 3. Otherwise block unauthorized self-change:
         e.setCancelled(true);
         p.sendMessage(red("Вы заблокированы в режиме приключений Тетрадью Смерти!"));
     }
@@ -839,7 +819,6 @@ final class DeathNoteListener implements Listener {
         e.getPlayer().playerListName(null);
     }
 
-    // Keep the chat cipher in sync as soon as Invisibility changes instead of waiting for the 10-tick task.
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPotion(EntityPotionEffectEvent e) {
         if (e.getEntity() instanceof Player p && PotionEffectType.INVISIBILITY.equals(e.getModifiedType())) {
@@ -869,8 +848,6 @@ final class DeathNoteListener implements Listener {
         return Component.text(name).decorate(TextDecoration.OBFUSCATED);
     }
 
-    // AsyncChatEvent and its renderer run off the main thread: only read the thread-safe snapshots here,
-    // never potion effects or attributes of the Player objects.
     @EventHandler(priority = EventPriority.HIGH)
     public void onChat(AsyncChatEvent e) {
         Player src = e.getPlayer();

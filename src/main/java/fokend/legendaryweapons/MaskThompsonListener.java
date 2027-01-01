@@ -14,6 +14,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
 
+// Пиу-пиу. Чикаго, 1927, пинг 200.
 final class MaskThompsonListener implements Listener {
     private final FokendLegendaryWepons plugin;
 

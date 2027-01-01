@@ -25,6 +25,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.util.Vector;
 
+// Не даёт потерять легендарку по глупости. По пьяни тоже.
 final class ItemProtectionListener implements Listener {
     private final FokendLegendaryWepons plugin;
 
@@ -64,7 +65,6 @@ final class ItemProtectionListener implements Listener {
         }
     }
 
-    /** Prevents dispensers from turning legendary carved-pumpkin helmets into golems or mob gear. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onDispense(BlockDispenseEvent e) {
         ItemStack stack = e.getItem();
@@ -90,11 +90,6 @@ final class ItemProtectionListener implements Listener {
         }
     }
 
-    /**
-     * Rescue of legendary items from the void runs on MONITOR and only for a death that really happens:
-     * if another plugin cancels the death (totem-like revives) or keeps the inventory after our handler,
-     * the items moved into the world would also stay in the inventory — a duplication.
-     */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onVoidDeathRescue(PlayerDeathEvent e) {
         if (e.getKeepInventory()) return;

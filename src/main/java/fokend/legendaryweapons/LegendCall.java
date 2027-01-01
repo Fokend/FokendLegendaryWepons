@@ -21,19 +21,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.util.Vector;
 
-/**
- * Legend Call: a legendary whose owner has been inactive becomes something others can look for.
- *
- * <p>Flow: candidates are picked on the server thread, the owner's activity is read off-thread, and the
- * decision is re-checked on the server thread (the owner may have joined in between) before anything
- * happens. An item that only exists in an offline player's inventory or ender chest cannot be found, so it is
- * released: the database first records a new generation (making the copy the owner still has stale), then a
- * copy is rebuilt from the last snapshot and dropped where the item was last seen. Items already in the world
- * (a container, the ground, a grave) are only announced.
- *
- * <p>The announced point is the real one plus an offset chosen once per call and stored, so repeating the
- * announcement never narrows the search down.
- */
+// Не заходил три дня? Твоя легендарка уже пишет другому.
 final class LegendCall {
     private final FokendLegendaryWepons plugin;
     private final LegendRegistry registry;
@@ -45,8 +33,6 @@ final class LegendCall {
         this.registry = registry;
         this.random = random;
     }
-
-    // ------------------------------------------------------------------ settings
 
     boolean enabled() {
         return this.plugin.getConfig().getBoolean("chronicle.call.enabled", true);
@@ -72,9 +58,6 @@ final class LegendCall {
         return Math.max(1, this.plugin.balance.getInt("chronicle.call.max_announcements"));
     }
 
-    // ------------------------------------------------------------------ periodic check
-
-    /** Runs on the server thread every few minutes. */
     void tick() {
         LegendRegistry.requireMainThread();
         long now = this.registry.now();
@@ -108,21 +91,17 @@ final class LegendCall {
         }
     }
 
-    /** True if, by this activity, the owner counts as gone. Pure, for tests. */
     boolean inactive(LegendRecord rec, ChronicleDatabase.Activity act, long now) {
         long window = this.windowMillis();
-        // Nothing before the chronicle existed or before they got the item counts against them.
         long lastSeen = Math.max(act.lastSeen(), Math.max(rec.ownerSince, this.installedAt));
         if (lastSeen <= now - window) {
             return true;
         }
-        // Brief logins (an alt kept "alive") do not count as activity once the window is fully covered.
         boolean windowCovered = rec.ownerSince <= now - window && this.installedAt <= now - window;
         return windowCovered && act.activeMillis() < this.minActiveMillis();
     }
 
     void evaluate(LegendRecord rec, UUID owner, int gen, ChronicleDatabase.Activity act) {
-        // Re-check everything on the server thread: the owner may have joined, or the item moved, meanwhile.
         if (rec.status != LegendRecord.Status.ACTIVE || !owner.equals(rec.owner) || rec.gen != gen
                 || Bukkit.getPlayer(owner) != null || this.registry.liveByType.get(rec.type) != rec) {
             return;
@@ -132,8 +111,6 @@ final class LegendCall {
         }
     }
 
-    // ------------------------------------------------------------------ call lifecycle
-
     static boolean needsRelease(LegendRecord rec) {
         return switch (rec.holder) {
             case PLAYER, ENDER_CHEST, VIRTUAL, NONE -> true;
@@ -141,7 +118,6 @@ final class LegendCall {
         };
     }
 
-    /** Starts a call now (also used by /legends call). */
     CompletableFuture<Void> start(LegendRecord rec) {
         LegendRegistry.requireMainThread();
         if (rec.status != LegendRecord.Status.ACTIVE) {
@@ -177,7 +153,6 @@ final class LegendCall {
             }
             List<ChronicleDatabase.HistoryRow> hist = List.of(
                     this.registry.history(rec, prevOwner, null, TransferReason.RELEASED, null, null));
-            // The new generation is durable before the copy exists, so a crash can never leave two valid copies.
             done = this.registry.db.commit(List.of(rec.toRow()), hist);
             done.whenComplete((v, err) -> {
                 if (err != null) {
@@ -213,7 +188,6 @@ final class LegendCall {
         }
     }
 
-    /** The owner joined: a call that has not taken the item out of their hands yet is called off. */
     void onJoin(Player p) {
         for (LegendRecord rec : new ArrayList<>(this.registry.liveByType.values())) {
             if (rec.status == LegendRecord.Status.CALLED && !rec.released && p.getUniqueId().equals(rec.owner)) {
@@ -278,7 +252,6 @@ final class LegendCall {
             item.setItemMeta(meta);
         }
         Location spot = safeSpot(world, rec.x, rec.y, rec.z);
-        // Before dropping: the spawn event re-enters the registry, which must not think the old holder still has it.
         rec.spawnPending = false;
         rec.holder = LegendRecord.Holder.NONE;
         rec.holderId = null;
@@ -286,7 +259,6 @@ final class LegendCall {
         try {
             dropped = world.dropItem(spot, item);
         } catch (RuntimeException e) {
-            // The entity may or may not exist now. Retry under a new generation, so a half-made copy is stale.
             rec.gen += 1;
             rec.spawnPending = true;
             this.registry.save(rec);
@@ -337,7 +309,6 @@ final class LegendCall {
         return new Location(w, x + 0.5, top + 1.2, z + 0.5);
     }
 
-    /** After a restart: a released item that has not shown up although its chunk was loaded is dropped again. */
     void verifyReleased() {
         for (LegendRecord rec : new ArrayList<>(this.registry.liveByType.values())) {
             if (rec.status != LegendRecord.Status.CALLED || !rec.released || rec.spawnPending
@@ -375,13 +346,10 @@ final class LegendCall {
         }
     }
 
-    // ------------------------------------------------------------------ announcements
-
     static int round10(int v) {
         return Math.round(v / 10.0F) * 10;
     }
 
-    /** The point shown to players. Within {@code radius + 5} blocks of the real spot on each axis. */
     int[] shownPoint(LegendRecord rec) {
         return new int[]{round10(rec.x + rec.callDx), round10(rec.z + rec.callDz)};
     }
