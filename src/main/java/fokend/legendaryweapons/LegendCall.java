@@ -21,7 +21,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.util.Vector;
 
-// Не заходил три дня? Твоя легендарка уже пишет другому.
+// 3 дня не зашёл и лега ищет нового хозяина. жизнь такая
 final class LegendCall {
     private final FokendLegendaryWepons plugin;
     private final LegendRegistry registry;

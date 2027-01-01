@@ -10,7 +10,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
-// Переводит старые вещи на новый формат. Бабушкин сервант, но в NBT.
+// чинит вещи из старых версий, где я ещё не умел кодить. сейчас тоже не очень но лучше
 final class LegacyItemMigrationListener implements Listener {
     private final FokendLegendaryWepons plugin;
 

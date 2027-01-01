@@ -66,7 +66,7 @@ import org.bukkit.util.Vector;
 import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
 
-// Главный файл. Да, Wepons. Опечатка старше некоторых игроков, уже не чиним, это бренд.
+// главный файл. да Wepons, да без a, я заметил через месяц и уже поздно
 public class FokendLegendaryWepons extends JavaPlugin {
     static final String ID_CB_ORANGE = "cb_orange";
     static final String ID_CB_PURPLE = "cb_purple";

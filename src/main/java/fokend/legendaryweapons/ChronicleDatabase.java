@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-// SQLite. Один файл, зато нервов как на целый дата-центр.
+// база. я честно думал хватит txt файла
 final class ChronicleDatabase {
     static final int SCHEMA_VERSION = 1;
 
@@ -105,7 +105,7 @@ final class ChronicleDatabase {
                       announces INTEGER NOT NULL DEFAULT 0, released INTEGER NOT NULL DEFAULT 0,
                       spawn_pending INTEGER NOT NULL DEFAULT 0, last_seen INTEGER NOT NULL DEFAULT 0,
                       created_at INTEGER NOT NULL DEFAULT 0)""");
-            // Одна живая легендарка каждого вида. База проверяет сама, людям веры нет.
+            // одна живая лега каждого вида, база сама следит. людям не верю, себе тоже
             st.execute("CREATE UNIQUE INDEX IF NOT EXISTS legends_one_live ON legends(type) WHERE status <> 'RETIRED'");
             st.execute("""
                     CREATE TABLE IF NOT EXISTS history(

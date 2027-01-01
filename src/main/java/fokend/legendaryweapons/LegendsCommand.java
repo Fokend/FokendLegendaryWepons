@@ -17,7 +17,7 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-// /legends: узнать, у кого твоя легендарка, и расстроиться.
+// /legends. зайти посмотреть у кого твоя лега и обидеться
 final class LegendsCommand implements CommandExecutor, TabCompleter {
     private static final List<String> ADMIN = List.of("review", "approve", "discard", "info", "call", "retire");
     private final Chronicle chronicle;

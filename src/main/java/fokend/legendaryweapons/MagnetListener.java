@@ -29,7 +29,7 @@ import org.bukkit.util.BoundingBox;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
-// Притягивает всех, кроме онлайна.
+// притягивает всех, кроме онлайна на сервер :(
 final class MagnetListener implements Listener {
     private final FokendLegendaryWepons plugin;
 

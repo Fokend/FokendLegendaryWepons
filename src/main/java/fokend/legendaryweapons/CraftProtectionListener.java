@@ -18,7 +18,7 @@ import org.bukkit.event.inventory.PrepareSmithingEvent;
 import org.bukkit.inventory.CraftingInventory;
 import org.bukkit.inventory.ItemStack;
 
-// Охранник верстака. Второй Клинок Ра? Молодой человек, не положено.
+// чтоб второй такой же меч не скрафтили. хотели же
 final class CraftProtectionListener implements Listener {
     private final FokendLegendaryWepons plugin;
 

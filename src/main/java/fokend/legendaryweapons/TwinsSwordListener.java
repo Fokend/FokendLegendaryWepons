@@ -38,7 +38,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
-// Друг, который всегда бьёт вместе с тобой. Потому что он клон.
+// клон дерётся за тебя. лучший тиммейт что у меня был
 final class TwinsSwordListener implements Listener {
     final FokendLegendaryWepons plugin;
     final Set<UUID> processing = ConcurrentHashMap.newKeySet();

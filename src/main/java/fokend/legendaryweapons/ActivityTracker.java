@@ -6,7 +6,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.LongSupplier;
 
-// Знает, сколько ты реально играл, а сколько стоял в афк и врал друзьям.
+// считает сколько ты реально играл. афк у печки не считается, я проверял
 final class ActivityTracker {
     private final ChronicleDatabase db;
     private final LongSupplier clock;

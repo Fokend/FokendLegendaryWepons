@@ -13,7 +13,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
-// Делает красиво. Без этого файла Клинок Ра был бы просто мечом из Алиэкспресса.
+// чтоб красиво было. цвета выбирал три часа, не трогать
 final class LegendStyle {
     private static final TextColor KIND = TextColor.color(0x8A8A99);
     private static final TextColor BODY = TextColor.color(0xB4B4C2);

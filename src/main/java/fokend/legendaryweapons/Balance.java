@@ -5,7 +5,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.configuration.Configuration;
 import org.bukkit.plugin.java.JavaPlugin;
 
-// Тут живут цифры. Не нравится баланс? Иди в config.yml и плачь там.
+// тут цифры. откуда взял? на глаз, вроде норм
 final class Balance {
     private final JavaPlugin plugin;
     private final Set<String> reportedBadValues = ConcurrentHashMap.newKeySet();

@@ -2,7 +2,7 @@ package fokend.legendaryweapons;
 
 import java.util.UUID;
 
-// Паспорт легендарки. Прописка, возраст, сколько хозяев пережила.
+// данные про одну легу. скучный файл, листай дальше
 final class LegendRecord {
     enum Status { ACTIVE, CALLED, RETIRED }
 

@@ -24,7 +24,7 @@ import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 import org.joml.Vector3f;
 
-// Морозное копьё. В Казахстане зимой работает без плагина.
+// копьё. математику шипов подобрал методом тыка
 final class IceSpearListener implements Listener {
     final FokendLegendaryWepons plugin;
 

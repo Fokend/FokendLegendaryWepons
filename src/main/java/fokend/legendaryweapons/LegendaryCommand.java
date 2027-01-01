@@ -18,7 +18,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
 
-// Команды для админов, то есть для тех, кто всё сломает.
+// команды админов. большая сила, маленькая ответственность
 final class LegendaryCommand implements CommandExecutor, TabCompleter {
     private final FokendLegendaryWepons plugin;
 

@@ -17,7 +17,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 
-// Вернуть друга с того света за пять сердец. Скидок нет.
+// воскресить друга за 5 сердец. ну или не воскрешать
 final class ReviveCommand implements CommandExecutor, TabCompleter {
     private final FokendLegendaryWepons plugin;
 

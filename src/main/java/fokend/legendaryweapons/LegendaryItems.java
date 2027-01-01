@@ -18,7 +18,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 
-// Роддом легендарок.
+// тут рождаются леги
 final class LegendaryItems {
     private final FokendLegendaryWepons plugin;
 
@@ -83,7 +83,7 @@ final class LegendaryItems {
         meta.setCustomModelDataComponent(comp);
     }
 
-    // Ядра не красить! Рецепты сверяют их до последней буквы, поменяешь запятую, и крафт умрёт.
+    // ядра НЕ КРАСИТЬ и не переименовывать, рецепты сверяют их полностью. я один раз поменял и всё сдохло
     private ItemStack core(Material mat, int cmd, String id, String title) {
         ItemStack item = this.plainBase(mat, cmd, id);
         ItemMeta meta = item.getItemMeta();

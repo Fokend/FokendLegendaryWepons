@@ -30,7 +30,7 @@ import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.metadata.FixedMetadataValue;
 
-// Забирает душу. Как понедельник.
+// забирает душу. потом верните пожалуйста
 final class SoulBowListener implements Listener {
     private final FokendLegendaryWepons plugin;
 

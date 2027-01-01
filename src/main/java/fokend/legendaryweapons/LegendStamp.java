@@ -10,7 +10,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
-// Ставит штамп. Без штампа ты просто палка.
+// штамп на предмете. хуйня реальная, какая то в справочнике нашёл, но дюпы ловит
 final class LegendStamp {
     private static final byte[] YAML_MARK = "LCYAML1\n".getBytes(StandardCharsets.UTF_8);
 
