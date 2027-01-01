@@ -43,7 +43,7 @@ import org.bukkit.inventory.meta.BlockStateMeta;
 import org.bukkit.inventory.meta.BundleMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 
-// Следит за каждой легендаркой. Товарищ майор, но на сервере.
+// следит за каждой легой 24/7. звучит стремно но это для дела
 final class ChronicleTracker implements Listener {
     interface Slot {
         ItemStack get();

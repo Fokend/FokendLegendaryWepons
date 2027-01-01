@@ -17,7 +17,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
 
-// Казино. Шанс 10%, но ты же чувствуешь, что сейчас точно повезёт.
+// казино короче. 10% это не мало, это ты невезучий
 final class CoreUpgradeListener implements Listener {
     private static final Random RANDOM = new Random();
     private final FokendLegendaryWepons plugin;
@@ -69,7 +69,7 @@ final class CoreUpgradeListener implements Listener {
             plans.put(inventory, plan);
         }
 
-        // В предпросмотре молчим как рыба. Кубик кидаем, только когда забрал.
+        // в превью ничего не палим, кубик кидаем только когда забрал
         ItemStack preview = target.clone();
         preview.setAmount(1);
         event.setResult(preview);
@@ -90,7 +90,7 @@ final class CoreUpgradeListener implements Listener {
             player.sendMessage("§cДля обработки ядра нужен как минимум 1 уровень опыта.");
             return;
         }
-        // Сначала место в инвентаре, потом казино. Иначе найдут способ перекручивать.
+        // сначала проверка места, потом рандом. наоборот нельзя, найдут абуз за 5 минут
         if (!hasOutputSpace(player, event)) {
             player.sendMessage("§cОсвободи место в инвентаре (или на курсоре), чтобы обработать ядро.");
             return;

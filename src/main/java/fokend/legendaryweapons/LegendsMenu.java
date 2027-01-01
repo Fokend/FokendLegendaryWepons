@@ -22,7 +22,7 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-// Витрина. Руками не трогать.
+// менюшка. ровнял слоты калькулятором
 final class LegendsMenu implements InventoryHolder {
     static final int[] MAIN_SLOTS = {10, 11, 12, 13, 14, 15, 16, 20, 21, 22, 23, 24};
     static final int PAGE = 45;

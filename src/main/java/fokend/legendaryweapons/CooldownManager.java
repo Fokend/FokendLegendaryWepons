@@ -11,7 +11,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
 
-// Отдел «подожди ещё чуть-чуть».
+// кулдауны. да бесит, меня тоже
 final class CooldownManager {
     static final int BAR_LENGTH = 10;
     private static final long STALE_AFTER_MS = 600_000L;
@@ -71,7 +71,7 @@ final class CooldownManager {
         this.startedAt.put(fullKey(p.getUniqueId(), key), System.currentTimeMillis());
     }
 
-    // Время старта НЕ удаляем! Один умник перезаходил и сбрасывал себе все кулдауны.
+    // время старта НЕ удалять!!! один умный перезаходил и сбрасывал себе все кд, спасибо ему большое
     void clear(UUID playerId) {
         String prefix = playerId + ":";
         this.hud.keySet().removeIf(k -> k.startsWith(prefix));

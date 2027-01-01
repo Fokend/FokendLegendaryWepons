@@ -44,7 +44,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
-// Пятьдесят на пятьдесят: или повезёт, или нет.
+// 50 на 50. либо повезёт либо нет, всё честно
 final class ScalesOfFateListener implements Listener {
    private static final List<PotionEffectType> DEBUFFS;
    private static final List<PotionEffectType> BUFFS;

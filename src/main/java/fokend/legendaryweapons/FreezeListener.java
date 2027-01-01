@@ -17,7 +17,7 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 import org.bukkit.event.world.EntitiesLoadEvent;
 
-// Ты заморожен. Подумай над своим поведением.
+// замораживает. стой и думай о жизни
 final class FreezeListener implements Listener {
     private final FokendLegendaryWepons plugin;
 

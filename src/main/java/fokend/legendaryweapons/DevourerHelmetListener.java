@@ -26,7 +26,7 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
-// Шлем, который жрёт твои вещи. Да, специально. Нет, не вернёт.
+// шлем который жрет твой инвентарь. это не баг, не пишите мне
 final class DevourerHelmetListener implements Listener {
     static final String COOLDOWN_KEY = "devourer_devour";
     private static final int MAIN_INVENTORY_SLOTS = 36;

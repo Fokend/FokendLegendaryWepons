@@ -20,7 +20,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
-// Кто кого сейчас мотает во времени.
+// кто кого сейчас мотает. голова заболит, предупредил
 final class TimeClockSessions {
     private final FokendLegendaryWepons plugin;
     final Map<UUID, TimeSession> timeSessions = new ConcurrentHashMap<>();

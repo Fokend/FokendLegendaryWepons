@@ -25,7 +25,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
-// Уборщица. Приходит, когда все уже разошлись.
+// подтирает всё когда игрок вышел. лучше не трогать, оно как то работает
 final class CleanupListener implements Listener {
     private final FokendLegendaryWepons plugin;
 

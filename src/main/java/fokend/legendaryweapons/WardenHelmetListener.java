@@ -52,7 +52,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
-// Слепой, зато с лазером.
+// надел и ослеп, зато лазер. честный обмен
 final class WardenHelmetListener implements Listener {
     final FokendLegendaryWepons plugin;
     private final Map<UUID, Long> swapCooldowns = new ConcurrentHashMap<>();

@@ -60,11 +60,11 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 
-// Вписал друга, друг умер, дружба тоже. Всё по аниме.
+// тетрадь смерти. 800 с хером строк ради того чтобы записать друга в блокнот
 final class DeathNoteListener implements Listener {
     static final int TOTAL_PAGES = 55;
     static final int RULE_PAGES = 5;
-    // 50 страниц на врагов и 5 на правила, которые никто не читает.
+    // 50 страниц чтобы писать и 5 с правилами. правила не читал никто, даже тестеры
     static final int WRITE_PAGES = 50;
     static final int MAX_USES = 50;
     static final String META_DEATH_NOTE_EXECUTING = "death_note_executing";
@@ -405,7 +405,7 @@ final class DeathNoteListener implements Listener {
             victim.setMetadata(META_DEATH_NOTE_EXECUTING, new FixedMetadataValue(this.plugin, true));
             victim.setMetadata(this.plugin.META_DEATH_REASON, new FixedMetadataValue(this.plugin, "умер от сердечного приступа"));
 
-            // Снимаем Пепел, а то жертва воскреснет, и будет неловко.
+            // снимаем пепел, а то он умирает и такой: а я живой. не живой
             for (String ns : List.of("fuckenchantsfokend", "fokendenchants")) {
                 victim.getPersistentDataContainer().remove(new NamespacedKey(ns, "ash_active"));
                 victim.getPersistentDataContainer().remove(new NamespacedKey(ns, "ash_expires"));

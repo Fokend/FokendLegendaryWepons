@@ -27,9 +27,9 @@ import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.event.inventory.InventoryType;
 
-// Паспортный стол. Кто владелец, откуда взял, почему копия.
+// мозг летописи. писал ночью, утром не понял, но работает
 final class LegendRegistry {
-    // Элита. Молния, лёд и ядра в список не прошли по фейсконтролю.
+    // порядок от балды, но менять не надо, меню сломаешь
     static final List<String> ORDER = List.of(
             FokendLegendaryWepons.ID_RA_BLADE, FokendLegendaryWepons.ID_CHAOS_BOOMERANG,
             FokendLegendaryWepons.ID_TWINS_SWORD, FokendLegendaryWepons.ID_WARDEN_HELMET,
@@ -38,11 +38,11 @@ final class LegendRegistry {
             FokendLegendaryWepons.ID_ICE_SPEAR, FokendLegendaryWepons.ID_DEFAULT_MASK,
             FokendLegendaryWepons.ID_SOUL_BOW, "death_note", "fate_scales");
     static final Set<String> CHRONICLED = Set.copyOf(ORDER);
-    // Кто владеет тетрадью, не говорим. Даже если очень просят. Даже если плачут.
+    // у кого тетрадь не говорим, в этом весь прикол
     static final String SECRET_TYPE = "death_note";
 
-    // IGNORE: не наше. OK: живи. REWRITE: штамп поставили, верни вещь на место.
-    // QUARANTINE: это копия, в изолятор её, и не забудь удалить у игрока.
+    // ignore не наше, ok живи, rewrite верни вещь на место
+    // quarantine это копия, УДАЛИ её у игрока, не забудь. я забывал
     enum Verdict {
         IGNORE,
         OK,

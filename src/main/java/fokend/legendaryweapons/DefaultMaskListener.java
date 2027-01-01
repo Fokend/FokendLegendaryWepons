@@ -33,7 +33,7 @@ import org.bukkit.util.Vector;
 import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
 
-// Маска Хаоса. Надел, и она сама решает, кто тут главный.
+// маска. работает через жопу но красиво
 final class DefaultMaskListener implements Listener {
     final FokendLegendaryWepons plugin;
     final Map<UUID, List<UUID>> gunDisplays = new ConcurrentHashMap<>();

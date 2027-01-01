@@ -5,7 +5,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.RecipeChoice;
 import org.bukkit.inventory.ShapedRecipe;
 
-// Поваренная книга. Ингредиенты: незерит, слёзы, три ночи фарма.
+// рецепты. если кажется что дорого то тебе не кажется
 final class RecipeManager {
     private final FokendLegendaryWepons plugin;
 

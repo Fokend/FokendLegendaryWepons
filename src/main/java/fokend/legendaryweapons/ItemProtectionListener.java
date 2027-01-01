@@ -25,7 +25,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.util.Vector;
 
-// Не даёт потерять легендарку по глупости. По пьяни тоже.
+// чтобы леги не сгорали, не тонули и не проёбывались
 final class ItemProtectionListener implements Listener {
     private final FokendLegendaryWepons plugin;
 

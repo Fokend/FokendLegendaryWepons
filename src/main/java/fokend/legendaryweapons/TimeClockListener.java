@@ -18,7 +18,7 @@ import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.EquipmentSlot;
 
-// Отматывает врага назад. Жаль, что не прошлую неделю.
+// машина времени на коленке
 final class TimeClockListener implements Listener {
     private final FokendLegendaryWepons plugin;
 

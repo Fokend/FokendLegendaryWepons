@@ -39,7 +39,7 @@ import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-// Бумеранг. Всегда возвращается, в отличие от игроков.
+// бумеранг. возвращается всегда, а вот игроки чет нет
 final class ChaosBoomerangListener implements Listener {
     private final FokendLegendaryWepons plugin;
 

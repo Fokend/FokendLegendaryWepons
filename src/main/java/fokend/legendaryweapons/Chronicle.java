@@ -14,7 +14,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.scheduler.BukkitTask;
 
-// Летопись. Помнит всё, как твоя бывшая.
+// летопись. помнит всё, даже то что ты хотел бы забыть
 final class Chronicle implements Listener {
     final FokendLegendaryWepons plugin;
     final ChronicleDatabase db;
