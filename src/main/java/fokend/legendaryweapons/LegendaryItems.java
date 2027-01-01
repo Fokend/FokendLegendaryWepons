@@ -18,7 +18,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 
-/** Builds every legendary item: name, lore, model data, id stamp and base damage. */
+// Роддом легендарок.
 final class LegendaryItems {
     private final FokendLegendaryWepons plugin;
 
@@ -77,14 +77,13 @@ final class LegendaryItems {
 
     @SuppressWarnings("deprecation")
     void applyCustomModelData(ItemMeta meta, int cmd) {
-        // Both the legacy integer and the 1.21.4+ component, so old and new resource packs match.
         meta.setCustomModelData(cmd);
         CustomModelDataComponent comp = meta.getCustomModelDataComponent();
         comp.setFloats(List.of((float) cmd));
         meta.setCustomModelDataComponent(comp);
     }
 
-    /** A crafting core. Its name and lore are part of the recipes, see {@link LegendStyle}. */
+    // Ядра не красить! Рецепты сверяют их до последней буквы, поменяешь запятую, и крафт умрёт.
     private ItemStack core(Material mat, int cmd, String id, String title) {
         ItemStack item = this.plainBase(mat, cmd, id);
         ItemMeta meta = item.getItemMeta();
@@ -93,7 +92,6 @@ final class LegendaryItems {
         return item;
     }
 
-    /** A legendary item with the look from {@link LegendStyle}. */
     ItemStack base(Material mat, int cmd, String id, boolean applySwordDamage) {
         ItemStack item = this.plainBase(mat, cmd, id);
         this.plugin.style.apply(item);
@@ -296,7 +294,6 @@ final class LegendaryItems {
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             meta.setMaxStackSize(1);
-            // Match netherite helmet armor stats natively on the item (no player-map attribute leaks).
             meta.addAttributeModifier(
                     Attribute.ARMOR,
                     new AttributeModifier(

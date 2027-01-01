@@ -29,6 +29,7 @@ import org.bukkit.util.BoundingBox;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
+// Притягивает всех, кроме онлайна.
 final class MagnetListener implements Listener {
     private final FokendLegendaryWepons plugin;
 
@@ -143,7 +144,6 @@ final class MagnetListener implements Listener {
                                 reflectDir = proj.getVelocity().clone().multiply(-1.0D);
                             }
                             proj.setVelocity(reflectDir.normalize().multiply(speed));
-                            // Do not reassign shooter on Tridents to avoid stealing Loyalty tridents
                             if (!(proj instanceof Trident)) {
                                 proj.setShooter(p);
                             }

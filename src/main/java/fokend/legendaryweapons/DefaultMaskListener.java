@@ -33,13 +33,13 @@ import org.bukkit.util.Vector;
 import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
 
+// Маска Хаоса. Надел, и она сама решает, кто тут главный.
 final class DefaultMaskListener implements Listener {
     final FokendLegendaryWepons plugin;
     final Map<UUID, List<UUID>> gunDisplays = new ConcurrentHashMap<>();
     final Map<UUID, Long> gunUntil = new ConcurrentHashMap<>();
     private final Map<UUID, Long> swapCooldowns = new ConcurrentHashMap<>();
 
-    /** 500 ms anti-spam stamps: dropped on quit so the map is bounded by online players. */
     @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.MONITOR)
     public void onQuitClearSwap(org.bukkit.event.player.PlayerQuitEvent e) {
         this.swapCooldowns.remove(e.getPlayer().getUniqueId());
@@ -104,8 +104,6 @@ final class DefaultMaskListener implements Listener {
         boolean holdingMask = this.plugin.isLegendary(held, FokendLegendaryWepons.ID_DEFAULT_MASK);
         boolean emptyHand = held == null || held.getType().isAir();
 
-        // Only trigger Mask Hammer on Shift+RMB if main hand is empty or holding default_mask,
-        // so other weapons' Shift+RMB abilities and block placement work normally!
         if (p.isSneaking()
                 && this.plugin.isLegendary(p.getInventory().getHelmet(), FokendLegendaryWepons.ID_DEFAULT_MASK)
                 && (emptyHand || holdingMask)) {

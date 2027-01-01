@@ -22,7 +22,7 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-/** The /legends GUI: an overview of every legendary, and a paged history per legendary. Read-only. */
+// Витрина. Руками не трогать.
 final class LegendsMenu implements InventoryHolder {
     static final int[] MAIN_SLOTS = {10, 11, 12, 13, 14, 15, 16, 20, 21, 22, 23, 24};
     static final int PAGE = 45;
@@ -49,8 +49,6 @@ final class LegendsMenu implements InventoryHolder {
     public Inventory getInventory() {
         return this.inventory;
     }
-
-    // ------------------------------------------------------------------ building
 
     static DateTimeFormatter dateFormat(FokendLegendaryWepons plugin, String pattern) {
         ZoneId zone;
@@ -92,7 +90,6 @@ final class LegendsMenu implements InventoryHolder {
                 case "fate_scales" -> ScalesOfFateListener.createScales(plugin);
                 default -> new ItemStack(Material.PAPER);
             };
-            // An icon must never count as the legendary itself.
             return plugin.visualCopy(base);
         } catch (RuntimeException e) {
             plugin.warnOnce("chronicle icon " + type, e);
@@ -235,8 +232,6 @@ final class LegendsMenu implements InventoryHolder {
         }
         viewer.openInventory(inv);
     }
-
-    // ------------------------------------------------------------------ clicks
 
     static final class Clicks implements Listener {
         private final Chronicle chronicle;

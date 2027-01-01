@@ -25,6 +25,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
+// Уборщица. Приходит, когда все уже разошлись.
 final class CleanupListener implements Listener {
     private final FokendLegendaryWepons plugin;
 
@@ -45,7 +46,6 @@ final class CleanupListener implements Listener {
         Player p = e.getPlayer();
         UUID id = p.getUniqueId();
 
-        // Return any active Chaos Boomerangs directly to the quitting player's inventory
         plugin.returnAllBoomerangsFor(p);
 
         plugin.cooldowns.clear(id);
@@ -105,7 +105,6 @@ final class CleanupListener implements Listener {
             }
         }
 
-        // Revert any dropped Default Mask from worn (20006) back to normal (20005)
         for (ItemStack drop : e.getDrops()) {
             if (plugin.isLegendary(drop, FokendLegendaryWepons.ID_DEFAULT_MASK)) {
                 ItemMeta meta = drop.getItemMeta();

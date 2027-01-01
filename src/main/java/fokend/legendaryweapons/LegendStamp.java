@@ -10,11 +10,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
-/**
- * Instance identity on the item (uid + generation) and item (de)serialisation for snapshots and quarantine.
- * The stamp only says which record an item claims to be; whether that claim is valid is decided by
- * {@link LegendRegistry} against the database, never by the stamp alone.
- */
+// Ставит штамп. Без штампа ты просто палка.
 final class LegendStamp {
     private static final byte[] YAML_MARK = "LCYAML1\n".getBytes(StandardCharsets.UTF_8);
 
@@ -67,7 +63,6 @@ final class LegendStamp {
         }
     }
 
-    /** How items become bytes. Paper's versioned NBT format by default; replaceable for tests. */
     interface Codec {
         byte[] encode(ItemStack item);
 
@@ -96,7 +91,6 @@ final class LegendStamp {
         return bytes == null ? null : codec.decode(bytes);
     }
 
-    /** Full item bytes. Uses Paper's versioned format; falls back to YAML where that is unavailable. */
     private static byte[] paperSerialize(ItemStack item) {
         try {
             return item.serializeAsBytes();

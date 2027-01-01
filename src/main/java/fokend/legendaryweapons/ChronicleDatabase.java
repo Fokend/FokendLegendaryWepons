@@ -19,14 +19,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/**
- * SQLite storage of the Legend Chronicle.
- *
- * <p>Threading: there is exactly one connection and it is used only by one dedicated thread. Every public
- * method queues work on that thread and returns a future, so callers on the server thread never wait for
- * disk. Because the queue is FIFO, writes are applied in the order they were submitted. Rows passed in are
- * immutable snapshots taken on the server thread, so no game object is touched off the server thread.
- */
+// SQLite. Один файл, зато нервов как на целый дата-центр.
 final class ChronicleDatabase {
     static final int SCHEMA_VERSION = 1;
 
@@ -70,7 +63,6 @@ final class ChronicleDatabase {
         });
     }
 
-    /** Opens the file and creates the schema. Completes exceptionally if SQLite is unavailable. */
     CompletableFuture<Void> open() {
         return this.submit(c -> null, true);
     }
@@ -113,7 +105,7 @@ final class ChronicleDatabase {
                       announces INTEGER NOT NULL DEFAULT 0, released INTEGER NOT NULL DEFAULT 0,
                       spawn_pending INTEGER NOT NULL DEFAULT 0, last_seen INTEGER NOT NULL DEFAULT 0,
                       created_at INTEGER NOT NULL DEFAULT 0)""");
-            // At most one live instance of each legendary type, enforced by the database itself.
+            // Одна живая легендарка каждого вида. База проверяет сама, людям веры нет.
             st.execute("CREATE UNIQUE INDEX IF NOT EXISTS legends_one_live ON legends(type) WHERE status <> 'RETIRED'");
             st.execute("""
                     CREATE TABLE IF NOT EXISTS history(
@@ -141,8 +133,6 @@ final class ChronicleDatabase {
         }
     }
 
-    // ---------------------------------------------------------------- queueing
-
     <T> CompletableFuture<T> submit(SqlWork<T> work) {
         return this.submit(work, false);
     }
@@ -168,7 +158,6 @@ final class ChronicleDatabase {
         return f;
     }
 
-    /** Completes once every operation queued before it has finished. */
     CompletableFuture<Void> flush() {
         return this.submit(c -> null);
     }
@@ -177,7 +166,6 @@ final class ChronicleDatabase {
         return Thread.currentThread().getName().equals("LegendChronicle-DB");
     }
 
-    /** Lets queued writes finish (bounded wait), then closes the connection. */
     void close() {
         if (this.closed) {
             return;
@@ -218,8 +206,6 @@ final class ChronicleDatabase {
             c.setAutoCommit(auto);
         }
     }
-
-    // ---------------------------------------------------------------- legends
 
     private static final String UPSERT_LEGEND = """
             INSERT INTO legends(uid, type, gen, owner, owner_since, status, holder, holder_id, world, x, y, z,
@@ -297,10 +283,6 @@ final class ChronicleDatabase {
         });
     }
 
-    /**
-     * Writes several legend rows and history rows in one transaction, rows first and in the given order
-     * (so a retired row is written before the row that replaces it and the one-live-per-type index holds).
-     */
     CompletableFuture<Void> commit(List<LegendRow> rows, List<HistoryRow> history) {
         List<LegendRow> r = List.copyOf(rows);
         List<HistoryRow> h = List.copyOf(history);
@@ -335,7 +317,6 @@ final class ChronicleDatabase {
         });
     }
 
-    /** History of a legendary type across all its instances (a replaced instance keeps its past), newest first. */
     CompletableFuture<List<HistoryRow>> history(String type, int limit, int offset) {
         return this.submit(c -> {
             List<HistoryRow> out = new ArrayList<>();
@@ -367,8 +348,6 @@ final class ChronicleDatabase {
             }
         });
     }
-
-    // ---------------------------------------------------------------- quarantine
 
     CompletableFuture<Long> quarantine(QuarantineRow q) {
         return this.submit(c -> {
@@ -426,7 +405,6 @@ final class ChronicleDatabase {
         });
     }
 
-    /** Marks an entry resolved; returns false if it was already resolved (so two admins cannot both act on it). */
     CompletableFuture<Boolean> resolveQuarantine(long id) {
         return this.submit(c -> {
             try (PreparedStatement ps = c.prepareStatement("UPDATE quarantine SET resolved = 1 WHERE id = ? AND resolved = 0")) {
@@ -436,7 +414,6 @@ final class ChronicleDatabase {
         });
     }
 
-    /** Puts a resolved entry back to open, used when the action that resolved it could not be completed. */
     CompletableFuture<Void> reopenQuarantine(long id) {
         return this.submit(c -> {
             try (PreparedStatement ps = c.prepareStatement("UPDATE quarantine SET resolved = 0 WHERE id = ?")) {
@@ -446,8 +423,6 @@ final class ChronicleDatabase {
             return null;
         });
     }
-
-    // ---------------------------------------------------------------- activity
 
     CompletableFuture<Long> openSession(String player, long start) {
         return this.submit(c -> {
@@ -478,7 +453,6 @@ final class ChronicleDatabase {
     record Activity(long activeMillis, long lastSeen) {
     }
 
-    /** Online time inside [since, now] and the end of the latest session (0 if never seen). */
     CompletableFuture<Activity> activity(String player, long since, long now) {
         return this.submit(c -> {
             long active = 0;
@@ -509,10 +483,6 @@ final class ChronicleDatabase {
         });
     }
 
-    /**
-     * When the chronicle first ran on this server. Activity is only recorded from then on, so inactivity is
-     * never counted from before it (otherwise every offline owner would be "inactive" on the first day).
-     */
     CompletableFuture<Long> installedAt(long now) {
         return this.submit(c -> {
             try (PreparedStatement ps = c.prepareStatement("INSERT OR IGNORE INTO meta(k, v) VALUES ('installed_at', ?)")) {
@@ -526,8 +496,6 @@ final class ChronicleDatabase {
             }
         });
     }
-
-    // ---------------------------------------------------------------- players
 
     CompletableFuture<Void> savePlayer(String uuid, String name, String ip, long now) {
         return this.submit(c -> {

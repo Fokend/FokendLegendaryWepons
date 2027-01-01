@@ -18,7 +18,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
 
-/** /legendary: admin give, state reset, soul and craft resets, ability kill switch, config reload. */
+// Команды для админов, то есть для тех, кто всё сломает.
 final class LegendaryCommand implements CommandExecutor, TabCompleter {
     private final FokendLegendaryWepons plugin;
 
@@ -31,7 +31,6 @@ final class LegendaryCommand implements CommandExecutor, TabCompleter {
             "fix", "clearsouls", "resetcrafts", "disable", "enable", "disabled", "reload", "confirm"
     );
 
-    /** A give that would replace a live chronicled legendary, waiting for /legendary confirm. */
     private record PendingGive(String type, UUID target, ItemStack item, UUID replacedUid, long expiresAt) {
     }
 
@@ -45,7 +44,6 @@ final class LegendaryCommand implements CommandExecutor, TabCompleter {
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         if (args.length == 1 && args[0].equalsIgnoreCase("reload") && sender.hasPermission("legendary.admin")) {
             this.plugin.balance.reload();
-            // Descriptions show config numbers, so refresh what players are holding.
             for (Player online : this.plugin.getServer().getOnlinePlayers()) {
                 this.plugin.itemRefresh.refresh(online);
             }
@@ -217,7 +215,6 @@ final class LegendaryCommand implements CommandExecutor, TabCompleter {
         }
         String givenType = this.plugin.getId(item);
         if (this.plugin.chronicle != null && LegendRegistry.CHRONICLED.contains(givenType)) {
-            // One live instance per server: never more than one, and replacing needs an explicit confirmation.
             this.giveChronicled(p, targetPlayer, item, givenType);
             return true;
         }
@@ -261,7 +258,6 @@ final class LegendaryCommand implements CommandExecutor, TabCompleter {
         }
         LegendRecord live = this.plugin.chronicle.registry.live(pending.type());
         if (live != null && !live.uid.equals(pending.replacedUid())) {
-            // Something else changed in the meantime: ask again about what is live now.
             this.giveChronicled(admin, target, pending.item(), pending.type());
             return;
         }

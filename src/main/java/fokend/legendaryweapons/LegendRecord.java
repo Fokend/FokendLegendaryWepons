@@ -2,31 +2,20 @@ package fokend.legendaryweapons;
 
 import java.util.UUID;
 
-/**
- * In-memory state of one legendary instance. Owned by the server thread: it is only read and written there,
- * and {@link #toRow()} hands an immutable copy to the database thread.
- */
+// Паспорт легендарки. Прописка, возраст, сколько хозяев пережила.
 final class LegendRecord {
     enum Status { ACTIVE, CALLED, RETIRED }
 
-    /** Where the item was last seen. */
     enum Holder {
-        /** In a player's inventory, armour, off hand, cursor or crafting grid. */
         PLAYER,
-        /** In a player's ender chest. */
         ENDER_CHEST,
-        /** In a block or entity container in the world. */
         CONTAINER,
-        /** A dropped item entity. */
         GROUND,
-        /** Lost at a death; now in a grave plugin's storage or about to drop. */
         GRAVE,
-        /** In an inventory with no world holder (a plugin GUI, e.g. an AxGraves grave). */
         VIRTUAL,
         NONE
     }
 
-    /** What last happened to the item while nobody owned it new; decides the reason of the next transfer. */
     enum Hint { DEATH, DROP, STORED, CALL, REFUSE_NOTE }
 
     final UUID uid;
@@ -36,7 +25,6 @@ final class LegendRecord {
     long ownerSince;
     Status status = Status.ACTIVE;
     Holder holder = Holder.NONE;
-    /** Player for PLAYER/ENDER_CHEST, item entity for GROUND. */
     UUID holderId;
     String world;
     int x;
@@ -64,7 +52,6 @@ final class LegendRecord {
         this.gen = gen;
     }
 
-    /** Identity of the place the item was last seen in; equal keys mean "the same inventory or entity". */
     String placeKey() {
         return LegendRegistry.placeKey(this.holder, this.holderId, this.world, this.x, this.y, this.z);
     }

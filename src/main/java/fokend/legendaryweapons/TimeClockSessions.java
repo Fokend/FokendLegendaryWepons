@@ -20,17 +20,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
-/**
- * Time Clock ability: records a target's position and health for 10 seconds, then freezes it and lets
- * the owner scrub back through the recording.
- */
+// Кто кого сейчас мотает во времени.
 final class TimeClockSessions {
     private final FokendLegendaryWepons plugin;
-    /** By owner. */
     final Map<UUID, TimeSession> timeSessions = new ConcurrentHashMap<>();
-    /** By target. */
     final Map<UUID, TimeSession> timeByTarget = new ConcurrentHashMap<>();
-    /** Targets being teleported by the clock right now, so the freeze listener lets the teleport through. */
     final Set<UUID> timeTeleporting = ConcurrentHashMap.newKeySet();
 
     TimeClockSessions(FokendLegendaryWepons plugin) {

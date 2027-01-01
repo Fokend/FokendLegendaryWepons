@@ -38,12 +38,12 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
+// Друг, который всегда бьёт вместе с тобой. Потому что он клон.
 final class TwinsSwordListener implements Listener {
     final FokendLegendaryWepons plugin;
     final Set<UUID> processing = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Long> swapCooldowns = new ConcurrentHashMap<>();
 
-    /** 500 ms anti-spam stamps: dropped on quit so the map is bounded by online players. */
     @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.MONITOR)
     public void onQuitClearSwap(org.bukkit.event.player.PlayerQuitEvent e) {
         this.swapCooldowns.remove(e.getPlayer().getUniqueId());

@@ -36,6 +36,7 @@ import org.bukkit.util.BoundingBox;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
+// Бьёшь манекен, больно всем. Вуду, но с солнцем.
 final class RaBladeListener implements Listener {
     private static final long REFLECT_CD_MS = 400L;
     final FokendLegendaryWepons plugin;

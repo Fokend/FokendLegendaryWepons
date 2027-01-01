@@ -1,6 +1,6 @@
 package fokend.legendaryweapons;
 
-/** Why a legendary changed hands (or left them). Stored by name in the history table. */
+// Почему легендарка сменила хозяина. «Сама ушла» тоже вариант.
 enum TransferReason {
     CRAFT("скована"),
     ADMIN_GIVE("выдана администрацией"),

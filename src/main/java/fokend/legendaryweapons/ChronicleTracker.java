@@ -43,15 +43,7 @@ import org.bukkit.inventory.meta.BlockStateMeta;
 import org.bukkit.inventory.meta.BundleMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 
-/**
- * Feeds sightings of chronicled legendaries to the registry and removes the copies it rejects.
- *
- * <p>Items are seen when they matter (join, quit, death, drop, pickup, container open, hopper moves, item
- * entities spawning or loading) and, as a safety net for code that moves items without events (for example
- * AxGraves' sneak-click pickup, which calls {@code addItem} directly), every online player is scanned on a
- * short interval. A scan collects every copy first and only then judges, so two copies of one uid seen in
- * the same scan are caught even when neither is at the recorded place.
- */
+// Следит за каждой легендаркой. Товарищ майор, но на сервере.
 final class ChronicleTracker implements Listener {
     interface Slot {
         ItemStack get();
@@ -74,8 +66,6 @@ final class ChronicleTracker implements Listener {
         this.registry = registry;
         this.activity = activity;
     }
-
-    // ------------------------------------------------------------------ collecting
 
     static Slot inventorySlot(Inventory inv, int index) {
         return new Slot() {
@@ -187,7 +177,6 @@ final class ChronicleTracker implements Listener {
         if (depth > 0 || !item.hasItemMeta()) {
             return;
         }
-        // Legendaries cannot be put into these any more, but older ones may already be inside.
         try {
             ItemMeta meta = item.getItemMeta();
             if (meta instanceof BlockStateMeta bsm && bsm.hasBlockState() && bsm.getBlockState() instanceof ShulkerBox box) {
@@ -213,7 +202,6 @@ final class ChronicleTracker implements Listener {
         }
     }
 
-    /** Holder without forcing a block-state snapshot where the server supports that. */
     static InventoryHolder holder(Inventory inv) {
         try {
             return inv.getHolder(false);
@@ -226,11 +214,9 @@ final class ChronicleTracker implements Listener {
         }
     }
 
-    /** Sighting for a non-player inventory a player (or nobody) is looking at. */
     LegendRegistry.Sighting containerSighting(Inventory inv, Player viewer) {
         InventoryHolder h = holder(inv);
         if (h instanceof Player owner) {
-            // Another player's inventory opened by an inventory-viewer plugin: it is that player's.
             return new LegendRegistry.Sighting(LegendRecord.Holder.PLAYER, owner.getUniqueId(), null, owner.getLocation());
         }
         Location l = null;
@@ -244,7 +230,6 @@ final class ChronicleTracker implements Listener {
         if (h != null && l != null) {
             return new LegendRegistry.Sighting(LegendRecord.Holder.CONTAINER, viewer == null ? null : viewer.getUniqueId(), null, l);
         }
-        // No world holder: a plugin GUI such as an AxGraves grave. Located at whoever is looking at it.
         UUID v = viewer == null ? null : viewer.getUniqueId();
         return new LegendRegistry.Sighting(LegendRecord.Holder.VIRTUAL, v, null,
                 viewer != null ? viewer.getLocation() : l);
@@ -258,7 +243,6 @@ final class ChronicleTracker implements Listener {
         InventoryView view = p.getOpenInventory();
         Inventory top = view == null ? null : view.getTopInventory();
         if (top == null) {
-            // nothing open beyond the player's own inventory
         } else if (top.getType() == InventoryType.CRAFTING) {
             this.collect(top, own, out);
         } else if (top.getType() != InventoryType.ENDER_CHEST && top.getType() != InventoryType.PLAYER
@@ -278,9 +262,6 @@ final class ChronicleTracker implements Listener {
         this.collect(p.getEnderChest(), new LegendRegistry.Sighting(LegendRecord.Holder.ENDER_CHEST, p.getUniqueId(), null, loc), out);
     }
 
-    // ------------------------------------------------------------------ judging
-
-    /** Judges everything found in one scan: duplicates within the scan first, then each remaining copy. */
     void process(List<Found> found) {
         Map<UUID, List<Found>> byUid = new LinkedHashMap<>();
         List<Found> unstamped = new ArrayList<>();
@@ -294,8 +275,6 @@ final class ChronicleTracker implements Listener {
         }
         for (Map.Entry<UUID, List<Found>> e : byUid.entrySet()) {
             LegendRecord rec = this.registry.byUid.get(e.getKey());
-            // Copies that are invalid on their own (stale, retired…) are judged for that reason; only copies
-            // that would each be valid are duplicates of one another.
             List<Found> current = new ArrayList<>();
             for (Found f : e.getValue()) {
                 if (rec == null || (rec.live() && rec.gen == this.registry.stamp.gen(f.item()))) {
@@ -319,7 +298,6 @@ final class ChronicleTracker implements Listener {
             }
             this.judge(keeper);
         }
-        // Unstamped ones one by one: the first may be adopted, the rest then are copies of it.
         for (Found f : unstamped) {
             this.judge(f);
         }
@@ -367,7 +345,6 @@ final class ChronicleTracker implements Listener {
         this.process(found);
     }
 
-    /** The periodic safety net: all online players (inventory, cursor, open container, ender chest) in one pass. */
     void scanAll() {
         List<Found> found = new ArrayList<>();
         List<Inventory> seenTops = new ArrayList<>();
@@ -394,7 +371,6 @@ final class ChronicleTracker implements Listener {
         }
     }
 
-    /** Runs one tick after inventory activity, when the server has finished moving the items. */
     void flushDirty() {
         this.flushScheduled = false;
         List<Found> found = new ArrayList<>();
@@ -434,8 +410,6 @@ final class ChronicleTracker implements Listener {
         this.process(found);
     }
 
-    // ------------------------------------------------------------------ lifecycle events
-
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
@@ -447,22 +421,16 @@ final class ChronicleTracker implements Listener {
         }
         this.registry.db.savePlayer(p.getUniqueId().toString(), p.getName(), ip, this.registry.now());
         this.activity.join(p.getUniqueId());
-        // After the legacy id migration (LOWEST) and every other join handler.
         this.markDirty(p);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onQuit(PlayerQuitEvent e) {
-        // Records the logout spot: Legend Call releases items held offline here.
         this.scanPlayer(e.getPlayer());
         this.dirty.remove(e.getPlayer().getUniqueId());
         this.activity.quit(e.getPlayer().getUniqueId());
     }
 
-    /**
-     * LOWEST, so it runs before any grave plugin (AxGraves takes the drops at MONITOR by default, or at whatever
-     * priority it is configured to) and reads the victim's own inventory, which is still intact at this point.
-     */
     @EventHandler(priority = EventPriority.LOWEST)
     public void onDeath(PlayerDeathEvent e) {
         Player p = e.getEntity();
@@ -483,7 +451,6 @@ final class ChronicleTracker implements Listener {
                 this.registry.markDeath(it, p, killer);
             }
         }
-        // keepInventory without a grave plugin: the items stay, and the next scan gives them back to the owner.
         this.markDirty(p);
     }
 
@@ -507,7 +474,6 @@ final class ChronicleTracker implements Listener {
         }
     }
 
-    /** Mobs (zombies, foxes, allays…) must not carry a legendary off and despawn with it. */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onMobPickup(EntityPickupItemEvent e) {
         if (!(e.getEntity() instanceof Player) && this.registry.isChronicled(e.getItem().getItemStack())) {
@@ -582,8 +548,6 @@ final class ChronicleTracker implements Listener {
             this.markDirty(e.getDestination());
         }
     }
-
-    // ------------------------------------------------------------------ storage restrictions
 
     static boolean isBundle(ItemStack item) {
         return item != null && item.getType().name().endsWith("BUNDLE");

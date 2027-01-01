@@ -18,6 +18,7 @@ import org.bukkit.event.inventory.PrepareSmithingEvent;
 import org.bukkit.inventory.CraftingInventory;
 import org.bukkit.inventory.ItemStack;
 
+// Охранник верстака. Второй Клинок Ра? Молодой человек, не положено.
 final class CraftProtectionListener implements Listener {
     private final FokendLegendaryWepons plugin;
 
@@ -37,8 +38,6 @@ final class CraftProtectionListener implements Listener {
         for (ItemStack m : inv.getMatrix()) {
             String matId = plugin.getId(m);
             if (matId != null) {
-                // Ядра (cb_orange, cb_purple, cb_green) можно класть только в рецепты плагина:
-                // легендарки и другие ядра (фиолетовое ядро крафтится из оранжевого).
                 if (plugin.isCraftingCore(matId) && resId != null) {
                     continue;
                 }
@@ -68,7 +67,6 @@ final class CraftProtectionListener implements Listener {
             return;
         }
         if (plugin.chronicle != null && !plugin.chronicle.registry.canCreate(resId)) {
-            // resetcrafts reopened the recipe, but the old instance is still alive: one per server.
             e.setCancelled(true);
             e.getWhoClicked().sendMessage(Component.text("Эта легендарка уже существует — так говорит Летопись (/legends).", NamedTextColor.RED));
             return;
@@ -125,7 +123,6 @@ final class CraftProtectionListener implements Listener {
         var inventory = e.getInventory();
         String firstId = plugin.getId(inventory.getFirstItem());
         String secondId = plugin.getId(inventory.getSecondItem());
-        // Core upgrades are intentionally handled by CoreUpgradeListener.
         if (plugin.isCraftingCore(firstId) || plugin.isCraftingCore(secondId)) return;
         if (firstId != null || secondId != null) e.setResult(null);
     }
